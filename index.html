@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELOOP Rewards — Product Analytics, Data Readiness &amp; Data Management Blueprint</title>
+  <style>
+    :root {
+      --dark: #1E3A4C;
+      --mid: #2C5364;
+      --teal: #2C7A7B;
+      --teal-soft: #E6F2F2;
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --border: #D5DCE4;
+      --text: #1A202C;
+      --muted: #4A5568;
+      --amber-bg: #FFF8E7;
+      --amber-bd: #B7791F;
+      --amber-tx: #7A4F01;
+      --red-bg: #FADBD8;
+      --red-tx: #922B21;
+      --orange-bg: #FDEBD0;
+      --orange-tx: #9C640C;
+      --yellow-bg: #FCF3CF;
+      --yellow-tx: #7D6608;
+      --green-bg: #D4EFDF;
+      --green-tx: #1E8449;
+      --blue-bg: #D6EAF8;
+      --blue-tx: #1B4F72;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header.hero {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 65%, var(--teal) 100%);
+      color: #fff;
+      padding: 28px 20px 24px;
+      border-bottom: 4px solid var(--teal);
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #B2E0E0;
+      margin-bottom: 6px;
+    }
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 32px);
+      line-height: 1.2;
+      font-weight: 700;
+    }
+    header.hero p.sub {
+      margin: 0 0 14px;
+      max-width: 900px;
+      color: #E2EEF3;
+      font-size: 14.5px;
+    }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meta-pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: #F0F7FA;
+    }
+    .notice {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      border-left: 5px solid var(--amber-bd);
+      color: var(--amber-tx);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 18px 0 16px;
+      font-size: 13px;
+    }
+    .notice strong { color: #5C3B00; }
+    nav.tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      scrollbar-width: thin;
+    }
+    nav.tabs button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 13px;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    nav.tabs button:hover { background: #E9EFF4; color: var(--dark); }
+    nav.tabs button.active {
+      background: var(--surface);
+      color: var(--dark);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+      box-shadow: 0 -2px 0 var(--teal) inset;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--teal);
+      border-radius: 8px;
+      padding: 14px 14px 12px;
+    }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--dark); line-height: 1.1; }
+    .kpi-lbl { font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 17px; color: var(--dark); }
+    .card p.desc { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 44px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+    }
+    .bar-track {
+      display: flex;
+      height: 20px;
+      background: #EDF2F7;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar-seg-yes { background: #2C7A7B; }
+    .bar-seg-part { background: #B7791F; }
+    .bar-seg-no { background: #B83227; }
+    .bar-seg-crit { background: #B83227; }
+    .bar-seg-high { background: #DD6B20; }
+    .bar-seg-med { background: #B7791F; }
+    .bar-seg-low { background: #2C7A7B; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 12px;
+    }
+    .dl-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dl-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    .dl-title { font-size: 13.5px; font-weight: 700; color: var(--dark); margin-top: 2px; }
+    .dl-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .dl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    a.btn {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 5px;
+      background: var(--dark);
+      color: #fff;
+      border: 1px solid var(--dark);
+    }
+    a.btn:hover { background: var(--teal); border-color: var(--teal); }
+    a.btn-sec {
+      background: #fff;
+      color: var(--dark);
+      border: 1px solid var(--border);
+    }
+    a.btn-sec:hover { background: var(--teal-soft); border-color: var(--teal); color: var(--dark); }
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+    }
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .diagram-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+    }
+    .diagram-cap { padding: 10px 14px; font-size: 12.5px; color: var(--muted); }
+    .diagram-cap strong { color: var(--dark); display: block; margin-bottom: 2px; font-size: 13.5px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .toolbar input, .toolbar select {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+    }
+    .toolbar input { flex: 1; min-width: 220px; }
+    .toolbar .count { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-left: auto; }
+    .tbl-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      max-height: 620px;
+      overflow-y: auto;
+    }
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+      min-width: 760px;
+    }
+    table.data thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--dark);
+      color: #fff;
+      text-align: left;
+      padding: 9px 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      border-right: 1px solid rgba(255,255,255,0.12);
+    }
+    table.data tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #E5E9F0;
+      vertical-align: top;
+      max-width: 340px;
+      word-wrap: break-word;
+    }
+    table.data tbody tr:nth-child(even) td { background: #F8FAFC; }
+    table.data tbody td:first-child {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--dark);
+      white-space: nowrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-crit { background: var(--red-bg); color: var(--red-tx); }
+    .b-high { background: var(--orange-bg); color: var(--orange-tx); }
+    .b-med { background: var(--yellow-bg); color: var(--yellow-tx); }
+    .b-low { background: var(--green-bg); color: var(--green-tx); }
+    .b-prop { background: var(--blue-bg); color: var(--blue-tx); }
+    .notes-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text); }
+    .notes-list li { margin-bottom: 6px; }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 6px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+    footer {
+      text-align: center;
+      padding: 22px 16px 32px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    footer a { color: var(--teal); text-decoration: none; font-weight: 600; }
+    @media (max-width: 720px) {
+      .diagram-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 98px 1fr 40px; }
+      header.hero { padding: 20px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">VELOOP Rewards &middot; Data Analyst Internship &middot; Task 01</div>
+      <h1>Product Analytics, Data Readiness &amp; Data Management Blueprint</h1>
+      <p class="sub">Interactive public documentation portal covering product data coverage, standardized event tracking, enterprise data dictionary, reproducible KPI definitions, simulated data profiling, data quality auditing, governance, and engineering handoff specifications.</p>
+      <div class="meta-pills">
+        <span class="meta-pill">Author: Arpan Kalbhut</span>
+        <span class="meta-pill">Report Date: 24 December 2026</span>
+        <span class="meta-pill">Workbook: 11 Tabs</span>
+        <span class="meta-pill">Simulated Window: 01 Apr &ndash; 15 Sep 2026</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="padding: 0 18px;">
+    <div class="notice">
+      <strong>Data Authenticity Notice:</strong> All dataset counts, distributions, and audit records shown on this portal come strictly from <strong>SIMULATED / FICTIONAL datasets</strong> created for analytical testing only. None of these figures represent actual VELOOP Rewards users, earnings, withdrawals, revenue, retention, conversion rates, or production performance. Synthetic placeholder name and email columns were removed before publication.
+    </div>
+
+    <nav class="tabs" id="tabNav" aria-label="Blueprint sections">
+      <button class="active" data-tab="overview">Overview &amp; Downloads</button>
+      <button data-tab="diagrams">Diagrams (4)</button>
+      <button data-tab="coverage">Coverage Matrix (15)</button>
+      <button data-tab="user_spec">User Spec (18)</button>
+      <button data-tab="events">Event Plan (32)</button>
+      <button data-tab="dictionary">Data Dictionary (80)</button>
+      <button data-tab="kpis">KPI Catalogue (35)</button>
+      <button data-tab="profiling">Profiling &amp; Integrity</button>
+      <button data-tab="dq_audit">DQ Audit (10)</button>
+      <button data-tab="register">Source &amp; Assumptions (15)</button>
+      <button data-tab="dashboards">Dashboard Specs (28)</button>
+      <button data-tab="backlog">Backlog (12)</button>
+    </nav>
+
+    <section class="tab-panel active" id="panel-overview">
+      <div class="kpi-grid" id="headlineStats"></div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>KPI Feasibility Across Product Domains</h2>
+          <p class="desc">Out of 35 reproducible KPIs (zero fictional targets), tested against the supplied simulated workbook schema.</p>
+          <div id="kpiChart"></div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-sw" style="background:#2C7A7B"></span>Calculable Now (<span id="legYes"></span>)</span>
+            <span class="leg-item"><span class="leg-sw" style="background:#B7791F"></span>Partial (<span id="legPart"></span>)</span>
+            <span class="leg-item"><span class="leg-sw" style="background:#B83227"></span>Needs New Schema (<span id="legNo"></span>)</span>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Simulated Data Quality Audit by Severity</h2>
+          <p class="desc">Issues empirically detected across messy/audit sheets and clean-table checks (80 affected record instances).</p>
+          <div id="dqChart"></div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-sw" style="background:#B83227"></span>Critical</span>
+            <span class="leg-item"><span class="leg-sw" style="background:#DD6B20"></span>High</span>
+            <span class="leg-item"><span class="leg-sw" style="background:#B7791F"></span>Medium</span>
+            <span class="leg-item"><span class="leg-sw" style="background:#2C7A7B"></span>Low</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Key Cross-Table Findings &amp; Governance Highlights</h2>
+        <ul class="notes-list">
+          <li><strong>Referential Integrity (Clean Simulated Tables):</strong> 65,929 clean rows across 6 tables in <code>VELOOP_Simulated_User_Behavior_1000_Sanitized.xlsx</code> passed with 0 orphan <code>user_id</code> or <code>session_id</code> keys.</li>
+          <li><strong>Cross-Table Reconciliation Checks:</strong> <code>04_Daily_Activity</code> sums to 13,909 tasks / 5,204 completed vs. 9,846 rows / 5,627 completed in <code>05_Task_Activity</code>; <code>02_Sessions.events_in_session</code> averages 10.44 vs. 4.51 raw events/session in <code>03_Feature_Events</code>.</li>
+          <li><strong>Critical Data Quality Gates Proposed:</strong> Ingestion-level ISO-8601 UTC date checks, canonical enum enforcement (blocking <code>'success '</code> and lowercase drift), UUIDv4 idempotency keys for duplicate IDs, and PII exclusion prior to BI.</li>
+          <li><strong>Clear Separation of Facts vs. Unknowns:</strong> Tab <code>08_Assumption_Register</code> keeps 5 confirmed source facts (<code>S-001</code>&ndash;<code>S-005</code>) distinct from 10 open assumptions (<code>A-001</code>&ndash;<code>A-010</code>), complete with <code>Date Checked</code> and <code>Notes</code>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Reports, Workbook, Code &amp; Sanitized Simulated Datasets</h2>
+        <p class="desc">Direct browser previews (PDF) and editable downloads from this repository.</p>
+        <div class="dl-grid">
+          <div class="dl-card">
+            <div>
+              <div class="dl-tag">Workbook &middot; 11 Tabs</div>
+              <div class="dl-title">Consolidated Deliverables Pack (.xlsx)</div>
+              <div class="dl-desc">Dynamic Executive Dashboard, Coverage Matrix, Event Plan, 80-field Dictionary, 35 KPIs, Profiling, DQ Audit, Register, Backlog &amp; 28 Visual Specs.</div>
+            </div>
+            <div class="dl-actions">
+              <a class="btn" href="deliverables/VELOOP_Rewards_Analytics_Deliverables_Pack.xlsx" download>Download XLSX</a>
+            </div>
+          </div>
+          <div class="dl-card">
+            <div>
+              <div class="dl-tag">Deliverables 01, 02, 18, 21</div>
+              <div class="dl-title">Executive Summary &amp; Final Report</div>
+              <div class="dl-desc">Product audit, ER model, profiling findings, 7-dashboard overview, readiness scorecard, backlog, and 21-deliverable index (7 pages).</div>
+            </div>
+            <div class="dl-actions">
+              <a class="btn" href="deliverables/pdf/VELOOP_01_Executive_Summary_and_Final_Report.pdf" target="_blank" rel="noopener">Open PDF</a>
+              <a class="btn btn-sec" href="deliverables/VELOOP_01_Executive_Summary_and_Final_Report.docx" download>DOCX</a>
+            </div>
+          </div>
+          <div class="dl-card">
+            <div>
+              <div class="dl-tag">Deliverables 04&ndash;07</div>
+              <div class="dl-title">Domain Analytics Specifications</div>
+              <div class="dl-desc">User identity &amp; lifecycle, earning/tasks/rewards, append-only wallet &amp; withdrawal state machine, and 4-stage referral funnel (3 pages).</div>
+            </div>
+            <div class="dl-actions">
+              <a class="btn" href="deliverables/pdf/VELOOP_02_Domain_Analytics_Specifications.pdf" target="_blank" rel="noopener">Open PDF</a>
+              <a class="btn btn-sec" href="deliverables/VELOOP_02_Domain_Analytics_Specifications.docx" download>DOCX</a>
+            </div>
+          </div>
+          <div class="dl-card">
+            <div>
+              <div class="dl-tag">Deliverable 15 &middot; Engineering</div>
+              <div class="dl-title">Developer Analytics Handoff</div>
+              <div class="dl-desc">object_action naming rules, JSON envelope contract, deduplication keys, 12 critical event acceptance tests, and QA checklist (3 pages).</div>
+            </div>
+            <div class="dl-actions">
+              <a class="btn" href="deliverables/pdf/VELOOP_03_Developer_Analytics_Handoff.pdf" target="_blank" rel="noopener">Open PDF</a>
+              <a class="btn btn-sec" href="deliverables/VELOOP_03_Developer_Analytics_Handoff.docx" download>DOCX</a>
+            </div>
+          </div>
+          <div class="dl-card">
+            <div>
+              <div class="dl-tag">Deliverables 16 &amp; 17 &middot; Governance</div>
+              <div class="dl-title">Pipeline, DQ Controls &amp; Governance</div>
+              <div class="dl-desc">Lean 6-stage ELT pipeline diagram, layered DQ gate matrix, 5-role RBAC rules, PII exclusions, and Change Log template (3 pages).</div>
+            </div>
+            <div class="dl-actions">
+              <a class="btn" href="deliverables/pdf/VELOOP_04_Governance_Pipeline_and_Change_Mgmt.pdf" target="_blank" rel="noopener">Open PDF</a>
+              <a class="btn btn-sec" href="deliverables/VELOOP_04_Governance_Pipeline_and_Change_Mgmt.docx" download>DOCX</a>
+            </div>
+          </div>
+          <div class="dl-card">
+            <div>
+              <div class="dl-tag">Reproducible Code &amp; Simulated Data</div>
+              <div class="dl-title">Python Audit Script &amp; Test Workbooks</div>
+              <div class="dl-desc">Profiles both sanitized simulated Excel files, tests referential integrity, and reproduces DQ-001 through DQ-010.</div>
+            </div>
+            <div class="dl-actions">
+              <a class="btn" href="scripts/data_profiling_and_dq_audit.py" download>Python Script</a>
+              <a class="btn btn-sec" href="scripts/requirements.txt" download>requirements.txt</a>
+              <a class="btn btn-sec" href="data_simulated/VELoop_Rewards_Data_01_Sanitized.xlsx" download>Users Sim</a>
+              <a class="btn btn-sec" href="data_simulated/VELOOP_Simulated_User_Behavior_1000_Sanitized.xlsx" download>Behavior Sim</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-diagrams">
+      <div class="diagram-grid">
+        <div class="diagram-card">
+          <img src="diagrams/er_diagram_logical_data_model.png" alt="Logical Data Model ER Diagram" class="zoomable" />
+          <div class="diagram-cap"><strong>1. Logical Data Model (ER Diagram)</strong>9 core entities across confirmed sample structures and proposed financial/referral ledgers. Click image to zoom.</div>
+        </div>
+        <div class="diagram-card">
+          <img src="diagrams/data_pipeline_architecture.png" alt="Data Pipeline Architecture" class="zoomable" />
+          <div class="diagram-cap"><strong>2. Lean 6-Stage Data Pipeline &amp; Quality Gates</strong>Source Systems through BI Reporting, with automated DQ, RBAC governance, and change management bands.</div>
+        </div>
+        <div class="diagram-card">
+          <img src="diagrams/simulated_dq_and_kpi_readiness.png" alt="KPI Readiness and Simulated DQ Audit Summary" class="zoomable" />
+          <div class="diagram-cap"><strong>3. KPI Readiness &amp; Simulated Audit Summary</strong>KPI feasibility split (35 KPIs), DQ severity breakdown (80 rows), simulated task outcomes, and feature event volume.</div>
+        </div>
+        <div class="diagram-card">
+          <img src="diagrams/dashboard_wireframes.png" alt="7-Dashboard Analytics Blueprint Wireframes" class="zoomable" />
+          <div class="diagram-cap"><strong>4. Seven-Dashboard Blueprint Wireframes</strong>Post-launch layout overview for D1 Executive Overview through D7 Referrals Funnel (no fictional targets).</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-coverage"><div class="card"><h2>Product Data Coverage Matrix (Work Package A4)</h2><p class="desc">15 product modules mapped across User Action, System Action, Business Outcome, Events, and Pre-Launch Gaps.</p><div id="tbl-coverage"></div></div></section>
+    <section class="tab-panel" id="panel-user_spec"><div class="card"><h2>User &amp; Account Analytics Specification (Work Package B2)</h2><p class="desc">Core immutable identifiers, registration, onboarding, lifecycle fields, and PII exclusion rule.</p><div id="tbl-user_spec"></div></div></section>
+    <section class="tab-panel" id="panel-events"><div class="card"><h2>Production Event Tracking Plan (Work Package F)</h2><p class="desc">32 standardized events using the lowercase snake_case <code>object_action</code> naming convention.</p><div id="tbl-events"></div></div></section>
+    <section class="tab-panel" id="panel-dictionary"><div class="card"><h2>Enterprise Data Dictionary (Work Package G)</h2><p class="desc">80 meaningful attributes across 9 analytical entities with validation rules, sensitivity levels, and status tags.</p><div id="tbl-dictionary"></div></div></section>
+    <section class="tab-panel" id="panel-kpis"><div class="card"><h2>Enterprise KPI Catalogue (Work Package I)</h2><p class="desc">35 reproducible KPIs with formulas, sources, limitations, and current calculability against supplied simulated files (zero fictional targets).</p><div id="tbl-kpis"></div></div></section>
+    <section class="tab-panel" id="panel-profiling">
+      <div class="card"><h2>J1. Empirical Simulated Dataset Profile</h2><p class="desc">Profile summary across both supplied simulated Excel workbooks (not actual VELOOP production metrics).</p><div id="tbl-profiling_j1"></div></div>
+      <div class="card"><h2>J2. Referential Integrity Test Matrix</h2><p class="desc">Parent-to-child join validation across clean tables in the simulated behavior workbook.</p><div id="tbl-profiling_j2"></div></div>
+    </section>
+    <section class="tab-panel" id="panel-dq_audit"><div class="card"><h2>Simulated Data Quality Audit Report (Work Package K)</h2><p class="desc">10 empirically detected anomalies with detection logic, root cause, correction, prevention, and pipeline gate.</p><div id="tbl-dq_audit"></div></div></section>
+    <section class="tab-panel" id="panel-register"><div class="card"><h2>Source, Assumption &amp; Verification Register (Sec 6 &amp; WP S)</h2><p class="desc">5 confirmed source facts separated from 10 open assumptions requiring verification, including Date Checked and Notes.</p><div id="tbl-register"></div></div></section>
+    <section class="tab-panel" id="panel-dashboards"><div class="card"><h2>7-Dashboard Visual Specifications (Work Package M)</h2><p class="desc">28 detailed widget specs defining Metric, Calculation, Source, Visualization, Filters, Dimensions, Date Range, Refresh Frequency, Business Question, and Decision Supported.</p><div id="tbl-dashboards"></div></div></section>
+    <section class="tab-panel" id="panel-backlog"><div class="card"><h2>Prioritized Implementation Backlog (Section 26)</h2><p class="desc">12 Pre-launch (Critical/High) and Post-launch (Medium) items sequenced by analytical dependency and risk.</p><div id="tbl-backlog"></div></div></section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="Zoomed diagram viewer">
+    <img id="lightboxImg" src="" alt="Zoomed diagram" />
+  </div>
+
+  <footer>
+    VELOOP Rewards &mdash; Product Analytics, Data Readiness &amp; Data Management Blueprint (Task 01) &middot;
+    Built with sanitized simulated test data only &middot;
+    <a href="data_simulated/DATA_AUTHENTICITY_NOTICE.md" target="_blank" rel="noopener">Data Authenticity Notice</a>
+  </footer>
+
+  <script>
+    const PORTAL_DATA = {"stats": {"modules": 15, "events": 32, "fields": 80, "kpis": 35, "kpi_yes": 12, "kpi_partial": 1, "kpi_no": 22, "visuals": 28, "dq_issues": 10, "dq_records": 80, "reg_total": 15, "reg_facts": 5, "reg_open": 10, "backlog": 12, "clean_behavior_rows": 65929}, "kpi_breakdown": [{"domain": "User", "yes": 6, "partial": 0, "no": 0, "total": 6}, {"domain": "Engagement", "yes": 6, "partial": 0, "no": 0, "total": 6}, {"domain": "Reward", "yes": 0, "partial": 1, "no": 4, "total": 5}, {"domain": "Wallet", "yes": 0, "partial": 0, "no": 5, "total": 5}, {"domain": "Withdrawal", "yes": 0, "partial": 0, "no": 6, "total": 6}, {"domain": "Referral", "yes": 0, "partial": 0, "no": 4, "total": 4}, {"domain": "Support/Content", "yes": 0, "partial": 0, "no": 3, "total": 3}], "dq_breakdown": [{"severity": "Critical", "issues": 2, "records": 18}, {"severity": "High", "issues": 2, "records": 2}, {"severity": "Medium", "issues": 4, "records": 19}, {"severity": "Low", "issues": 2, "records": 41}], "datasets": {"coverage": {"headers": ["Gap ID", "Product Area", "Feature", "User Action", "System Action", "Business Outcome", "Data Required", "Proposed Event", "Source", "Business Question", "Status", "Priority", "Identified Analytics Gap"], "rows": [["GAP-01", "User Accounts", "Registration", "Submits registration form", "Creates user record & assigns user_id", "New user acquired", "user_id, registration_datetime, acquisition_source, device, platform", "user_registered", "Backend Auth", "How many users register daily by channel and platform?", "Confirmed", "Critical", "Simulated Users_Messy_Audit showed duplicate user_ids and malformed dates; strict ingestion constraints required."], ["GAP-02", "User Accounts", "Login & Sessions", "Logs into account / opens app", "Authenticates credentials & starts session", "Active user session initiated", "user_id, session_id, login_datetime, device, platform", "user_logged_in", "Backend Auth", "What are DAU, WAU, MAU, and session frequency?", "To Be Verified", "Critical", "Session persistence logic across app backgrounding and web page reloads requires engineering verification."], ["GAP-03", "User Accounts", "Onboarding", "Completes profile & tutorial steps", "Updates onboarding_status & timestamps", "User activated for core loops", "user_id, onboarding_started_at, onboarding_completed_at, status", "onboarding_completed", "Frontend + Backend", "Where do new users drop off during onboarding?", "Confirmed", "High", "Step-level milestone timestamps (started vs completed) are collapsed into a single status string in current user table."], ["GAP-04", "User Accounts", "Account Lifecycle", "Requests deactivation or violates rules", "Changes account_status (Active/Suspended)", "Account governance & retention tracking", "user_id, old_status, new_status, status_changed_at, reason_category", "account_status_changed", "Backend", "How many accounts become inactive or suspended over time?", "Proposed", "High", "No historical status transition log exists; overwriting account_status loses suspension/reactivation history."], ["GAP-05", "Earning Activities", "Task System", "Views, opens, and starts a task", "Tracks task state & validates completion", "Verified task completion", "activity_id, user_id, task_id, task_type, viewed_at, started_at, completed_at, status", "task_started, task_completed, task_failed", "Frontend + Backend", "What is the task funnel conversion rate and top failure reason?", "Confirmed", "Critical", "Failed/abandoned tasks need an enforced failure_reason taxonomy rather than free-text strings."], ["GAP-06", "Earning Activities", "Watch Ads / Offerwalls", "Watches video ad or starts external offer", "Receives third-party postback & validates", "Ad/offer revenue & user reward", "activity_id, user_id, partner_name, external_ref_id, validation_status", "ad_watch_completed, offer_postback_received", "Backend / 3rd-Party", "Which external ad/offer partners have high tracking failure rates?", "Proposed", "High", "Third-party postbacks can be delayed or dropped; no external_reference_id or postback latency field exists yet."], ["GAP-07", "Earning Activities", "Tap & Earn / Mining", "Taps screen or activates mining cycle", "Calculates accrued yield & updates session", "High-frequency micro-engagement", "user_id, session_id, feature_name, claim_amount, reward_unit, timestamp", "mining_claimed, tap_session_completed", "Frontend + Backend", "Do Tap & Earn and Mining drive long-term retention or churn?", "To Be Verified", "Medium", "Raw individual tap events would flood storage; must aggregate into session/claim summaries before ingestion."], ["GAP-08", "Gamification", "Daily Rewards & Streaks", "Claims daily check-in reward", "Credits reward & increments streak_day", "Daily habit formation", "user_id, claim_date, streak_day, streak_status, reward_amount, reward_unit", "daily_reward_claimed, streak_updated", "Backend", "How does streak length correlate with 30-day retention?", "Confirmed", "High", "Streak reset events (when a user misses a day) are not explicitly logged as system events."], ["GAP-09", "Gamification", "Spin the Wheel", "Initiates wheel spin", "RNG selects prize & credits reward", "Variable-reward engagement", "spin_id, user_id, spin_cost, prize_amount, prize_unit, timestamp", "spin_started, spin_completed", "Backend", "What is the net reward payout distribution of Spin the Wheel?", "Confirmed", "Medium", "Prize outcome payload (prize_amount, prize_unit) is missing from generic Feature_Events rows."], ["GAP-10", "Gamification", "Missions, Badges & Levels", "Completes mission milestones", "Grants XP, levels up user, awards badge", "Long-term progression", "user_id, mission_id, badge_id, old_level, new_level, xp_earned", "mission_completed, badge_earned, level_up", "Backend", "Which missions and badges accelerate user progression?", "Confirmed", "Medium", "40 milestone rows in simulated data had null session_id; async system-triggered milestones must be flagged."], ["GAP-11", "Rewards Engine", "Reward Issuance", "Completes qualifying earning activity", "Credits, holds pending, or reverses reward", "Accurate reward liability accounting", "reward_id, user_id, source_feature, source_activity_id, amount, unit, status", "reward_credited, reward_pending, reward_reversed", "Backend Ledger", "What is total gross vs. net rewards issued by currency unit (VES/XP/Gems)?", "Proposed", "Critical", "No dedicated Rewards Ledger table exists in the supplied Excel files; task_status != reward_credited."], ["GAP-12", "Referrals", "Referral Program", "Shares invite link; friend signs up", "Links referrer/referee & validates activation", "Viral user acquisition", "referral_id, referring_user_id, referred_user_id, created_at, activated_at, status", "referral_created, referral_activated, referral_converted", "Backend", "What percentage of referred signups complete activation criteria?", "Proposed", "High", "No Referrals table exists in supplied data; cannot separate registered referrals from converted referrals."], ["GAP-13", "Wallet", "Wallet Ledger & Exchange", "Views balance or converts reward units", "Posts immutable debit/credit ledger rows", "Auditable user balance history", "transaction_id, user_id, tx_type, amount, unit, status, parent_tx_id", "wallet_transaction_created, wallet_transaction_completed", "Backend Ledger", "Does every user wallet balance reconcile 100% with ledger entries?", "Proposed", "Critical", "Dedicated Wallet_Transactions table is absent; reversals require parent_transaction_id linkage."], ["GAP-14", "Withdrawals", "Payout Lifecycle", "Submits withdrawal request", "Reviews, processes, completes, or rejects payout", "Cash-out fulfillment & trust", "withdrawal_id, user_id, amount, method, requested_at, finalized_at, status", "withdrawal_requested, withdrawal_completed, withdrawal_rejected", "Backend / Payout API", "What is median withdrawal processing SLA and rejection rate by method?", "Proposed", "Critical", "Dedicated Withdrawals table is completely missing from the supplied workbook structure."], ["GAP-15", "Support & Content", "Help Center & Tickets", "Reads FAQ article or opens support ticket", "Logs ticket category & tracks resolution", "Self-service deflection & issue triage", "ticket_id, user_id, issue_category, created_at, resolved_at, status", "help_article_viewed, support_ticket_created", "Frontend / Support", "Which product bugs or payout delays drive the most support tickets?", "To Be Verified", "Low", "Support/Help Center instrumentation is not yet defined in current product schema."]]}, "user_spec": {"headers": ["Spec ID", "Entity / Category", "Field Name", "Data Type", "Required?", "Purpose", "Source", "Validation Rule", "Sensitivity", "Status"], "rows": [["USR-01", "Core Identifier", "user_id", "STRING (UUID)", "Yes", "Stable, immutable primary identifier linking all user events, tasks, wallet, and withdrawals.", "Backend Auth", "Unique, non-null, regex ^VLUSR[0-9]{6}$ or UUIDv4", "Internal", "Confirmed"], ["USR-02", "Core Identifier", "event_id", "STRING (UUID)", "Yes", "Unique identifier per telemetry event to guarantee exact-once ingestion deduplication.", "Event SDK / Backend", "Unique, non-null UUIDv4", "Internal", "Proposed"], ["USR-03", "Core Identifier", "session_id", "STRING (UUID)", "Yes", "Groups contiguous user actions into a single session for duration and funnel analysis.", "Client / Auth Service", "Non-null UUIDv4 on authenticated sessions", "Internal", "Confirmed"], ["USR-04", "Core Identifier", "transaction_id", "STRING (UUID)", "Yes", "Immutable ledger identifier for every reward credit, exchange, redemption, or reversal.", "Wallet Ledger", "Unique, non-null UUIDv4", "Internal", "Proposed"], ["USR-05", "Registration", "registration_datetime", "TIMESTAMP (UTC)", "Yes", "Exact UTC timestamp when user account was created; anchors cohort retention analysis.", "Backend Auth", "ISO-8601 UTC format; <= current server timestamp", "Internal", "Confirmed"], ["USR-06", "Registration", "acquisition_source", "STRING (ENUM)", "Yes", "Identifies top-level marketing or organic channel (Organic Search, Direct, Referral, etc.).", "Attribution / Backend", "Must match approved channel enum list", "Internal", "Confirmed"], ["USR-07", "Registration", "referral_source_detail", "STRING", "No", "Captures campaign tag or referrer code when acquisition_source = Referral or Paid.", "Attribution / Backend", "Nullable; max 100 chars; stripped whitespace", "Internal", "Confirmed"], ["USR-08", "Registration", "account_created_via", "STRING (ENUM)", "Yes", "Authentication method used at signup (Email, Google OAuth, Apple ID, Phone).", "Backend Auth", "Allowed enum: Email, Google, Apple, Phone", "Internal", "Confirmed"], ["USR-09", "Device & Platform", "primary_device", "STRING (ENUM)", "Yes", "Primary hardware category (Android, iOS, Desktop, Tablet) for UX/bug segmentation.", "Client User-Agent", "Allowed enum: Android, iOS, Desktop, Tablet", "Internal", "Confirmed"], ["USR-10", "Device & Platform", "platform", "STRING (ENUM)", "Yes", "Application surface (Web, Android App, iOS App) used by the member.", "Client App / Web", "Allowed enum: Web, Android_App, iOS_App", "Internal", "Confirmed"], ["USR-11", "Demographics (Coarse)", "country", "STRING (ISO-2)", "Yes", "Country code for payout eligibility, regional compliance, and localization.", "GeoIP / Profile", "Valid ISO 3166-1 alpha-2 country code", "Internal", "Confirmed"], ["USR-12", "Demographics (Coarse)", "age_group", "STRING (ENUM)", "No", "Coarse age bracket (18-24, 25-34, 35-44, 45+) preferred over exact birthdates for privacy.", "User Profile", "Allowed bracket enum; minimum age >= 18", "Internal", "Proposed"], ["USR-13", "Onboarding", "onboarding_status", "STRING (ENUM)", "Yes", "Current onboarding funnel state (Not Started, Started, Completed).", "Backend Profile", "Allowed enum: Not Started, Started, Completed", "Internal", "Confirmed"], ["USR-14", "Onboarding", "onboarding_completed_at", "TIMESTAMP (UTC)", "No", "UTC timestamp when user completed final onboarding step; null if incomplete.", "Backend Profile", "Must be >= registration_datetime when populated", "Internal", "Proposed"], ["USR-15", "Account Lifecycle", "account_status", "STRING (ENUM)", "Yes", "Current account standing (Pending Verification, Active, Inactive, Suspended, Closed).", "Backend Auth", "Strict enum; transitions logged in status history", "Internal", "Confirmed"], ["USR-16", "Account Lifecycle", "email_verification_status", "STRING (ENUM)", "Yes", "Indicates whether user verified email (Verified, Unverified, Pending).", "Backend Auth", "Allowed enum: Verified, Unverified, Pending", "Internal", "Confirmed"], ["USR-17", "Account Lifecycle", "last_login_datetime", "TIMESTAMP (UTC)", "No", "Most recent authenticated login timestamp; used for dormancy and churn windows.", "Backend Auth", "ISO-8601 UTC; >= registration_datetime", "Internal", "Confirmed"], ["USR-18", "Privacy & Governance", "pii_exclusion_policy", "POLICY RULE", "Yes", "Prohibits storing passwords, auth tokens, payment credentials, full_name, or raw email in BI tables.", "Data Governance", "Strip/tokenize PII before loading Analytical Layer", "Restricted", "Proposed"]]}, "events": {"headers": ["Event ID", "Event Name", "Feature / Domain", "Trigger", "Definition", "Core IDs Required", "Required Properties", "Optional Properties", "Data Types", "Validation Rule", "Source", "Business Purpose", "KPI Dependency", "Status"], "rows": [["EVT-01", "user_registered", "Account", "Account record committed in DB", "New user successfully creates a VELOOP account.", "user_id, event_id, timestamp", "acquisition_source, device, platform, account_created_via", "referral_code_used, country", "string, timestamp", "user_id unique; timestamp UTC", "Backend", "Measure top-of-funnel signup volume", "New Registrations", "Proposed"], ["EVT-02", "user_logged_in", "Account", "Auth token issued for session", "Registered user initiates an authenticated session.", "user_id, event_id, session_id, timestamp", "device, platform", "login_method", "string, timestamp", "session_id non-null", "Backend", "Track active users and return frequency", "DAU, WAU, MAU, Returning Users", "Proposed"], ["EVT-03", "user_logged_out", "Account", "User clicks logout or session expires", "Authenticated session explicitly terminates.", "user_id, event_id, session_id, timestamp", "logout_reason", "session_duration_sec", "string, int, timestamp", "logout_reason in enum", "Frontend/Backend", "Improve session duration accuracy", "Avg Session Duration", "Proposed"], ["EVT-04", "onboarding_started", "Onboarding", "User enters first onboarding screen", "User begins post-registration onboarding flow.", "user_id, event_id, session_id, timestamp", "onboarding_version", "device, platform", "string, timestamp", "One start per user", "Frontend", "Establish onboarding funnel baseline", "Onboarding Start Rate", "Proposed"], ["EVT-05", "onboarding_completed", "Onboarding", "User finishes final onboarding step", "User completes all mandatory onboarding steps.", "user_id, event_id, session_id, timestamp", "steps_completed_count, duration_sec", "skipped_optional_steps", "int, timestamp", "duration_sec >= 0", "Backend", "Measure activation efficiency", "Onboarding Completion Rate", "Proposed"], ["EVT-06", "task_viewed", "Tasks", "Task card renders in user viewport", "User sees an available task in the feed.", "user_id, event_id, session_id, timestamp", "task_id, task_category, position_index", "reward_preview_amount", "string, int, float", "task_id exists in Tasks", "Frontend", "Measure task impression reach", "Task Impression-to-Start CTR", "Proposed"], ["EVT-07", "task_opened", "Tasks", "User clicks task card to view details", "User opens task instructions modal/page.", "user_id, event_id, session_id, timestamp", "task_id, task_category", "device", "string, timestamp", "task_id non-null", "Frontend", "Evaluate task description appeal", "Task Open Rate", "Proposed"], ["EVT-08", "task_started", "Tasks", "User clicks Start Task CTA", "User actively initiates task execution.", "user_id, event_id, session_id, timestamp", "activity_id, task_id, task_category", "external_partner_id", "string, timestamp", "activity_id unique", "Frontend/Backend", "Measure task intent and denominator for completion", "Task Starts, Task Completion Rate", "Proposed"], ["EVT-09", "task_completed", "Tasks", "Task passes validation check", "User finishes task and passes backend/3rd-party validation.", "user_id, event_id, timestamp", "activity_id, task_id, task_category, validation_source, duration_sec", "session_id", "string, int, timestamp", "Exactly 1 completion per activity_id", "Backend", "Measure valid task output", "Completed Tasks, Task Completion Rate", "Proposed"], ["EVT-10", "task_failed", "Tasks", "Validation fails, times out, or user abandons", "Started task terminates without valid completion.", "user_id, event_id, timestamp", "activity_id, task_id, failure_reason", "session_id, error_code", "string, timestamp", "failure_reason in approved enum", "Backend/Frontend", "Diagnose drop-offs and partner issues", "Task Failure Rate, Abandonment Rate", "Proposed"], ["EVT-11", "reward_credited", "Rewards", "Reward ledger posts positive balance", "Validated reward is officially credited to user wallet.", "user_id, event_id, timestamp", "reward_id, transaction_id, reward_amount, reward_unit, source_feature", "source_activity_id", "string, decimal, timestamp", "reward_amount > 0; transaction_id unique", "Backend Ledger", "Track actual value issued to users", "Total Rewards Credited, Credit Volume", "Proposed"], ["EVT-12", "reward_pending", "Rewards", "Activity awaits delayed verification", "Reward is queued pending 3rd-party or manual review.", "user_id, event_id, timestamp", "reward_id, reward_amount, reward_unit, source_feature, pending_reason", "expected_sla_hours", "string, decimal, int", "reward_amount > 0", "Backend Ledger", "Monitor verification bottlenecks", "Pending Reward Queue", "Proposed"], ["EVT-13", "reward_reversed", "Rewards", "Previously credited reward is clawed back", "System reverses a reward due to chargeback/invalidity.", "user_id, event_id, timestamp", "reward_id, transaction_id, parent_transaction_id, reversal_reason", "source_feature", "string, timestamp", "parent_transaction_id must exist", "Backend Ledger", "Track clawbacks and net reward liability", "Reward Reversal Rate", "Proposed"], ["EVT-14", "daily_reward_claimed", "Daily/Engagement", "User claims daily check-in bonus", "User collects scheduled daily login reward.", "user_id, event_id, session_id, timestamp", "streak_day, reward_amount, reward_unit", "bonus_multiplier", "int, decimal, timestamp", "Max 1 claim per user per UTC day", "Backend", "Measure daily habit loop", "Daily Check-in Rate", "Proposed"], ["EVT-15", "streak_updated", "Daily/Engagement", "Daily streak counter increments or resets", "System updates consecutive active day count.", "user_id, event_id, timestamp", "previous_streak, current_streak, update_type", "session_id", "int, string, timestamp", "update_type in (incremented, reset)", "Backend", "Track streak retention and breakage", "Active Streak Distribution", "Proposed"], ["EVT-16", "mission_started", "Daily/Engagement", "User opts into or begins a mission", "Multi-step mission tracking begins for user.", "user_id, event_id, session_id, timestamp", "mission_id, mission_type", "target_count", "string, int, timestamp", "mission_id valid", "Frontend/Backend", "Measure mission enrollment", "Mission Participation Rate", "Proposed"], ["EVT-17", "mission_completed", "Daily/Engagement", "User meets all mission criteria", "Mission finishes and triggers reward issuance.", "user_id, event_id, timestamp", "mission_id, mission_type, completion_duration_sec", "session_id, reward_id", "string, int, timestamp", "Exactly 1 completion per user/mission", "Backend", "Measure multi-step engagement success", "Mission Completion Rate", "Proposed"], ["EVT-18", "badge_earned", "Daily/Engagement", "User unlocks achievement milestone", "System awards a profile badge to the user.", "user_id, event_id, timestamp", "badge_id, badge_tier, trigger_feature", "session_id", "string, timestamp", "badge_id valid", "Backend", "Track gamification milestone reach", "Badges Earned per Active User", "Proposed"], ["EVT-19", "level_up", "Daily/Engagement", "Cumulative XP crosses level threshold", "User advances to a higher ecosystem level.", "user_id, event_id, timestamp", "old_level, new_level, cumulative_xp", "session_id", "int, timestamp", "new_level > old_level", "Backend", "Measure long-term user progression", "Level Progression Velocity", "Proposed"], ["EVT-20", "spin_started", "Daily/Engagement", "User triggers Spin the Wheel", "User initiates a wheel spin attempt.", "user_id, event_id, session_id, timestamp", "spin_id, spin_type", "ticket_cost", "string, decimal, timestamp", "spin_id unique", "Frontend/Backend", "Measure spin feature demand", "Spin Starts", "Proposed"], ["EVT-21", "spin_completed", "Daily/Engagement", "RNG resolves wheel spin outcome", "Wheel spin completes and determines reward.", "user_id, event_id, timestamp", "spin_id, outcome_type, prize_amount, prize_unit", "session_id, reward_id", "string, decimal, timestamp", "Matches spin_id from spin_started", "Backend", "Measure spin payout economy", "Spin Completion & Yield Rate", "Proposed"], ["EVT-22", "referral_created", "Referrals", "User generates or shares referral link", "Unique referral invite is created/shared.", "user_id, event_id, timestamp", "referral_id, share_channel", "session_id", "string, timestamp", "referral_id unique", "Frontend/Backend", "Measure viral sharing intent", "Referrals Created, K-Factor", "Proposed"], ["EVT-23", "referral_registered", "Referrals", "Invited friend completes registration", "New user signs up using referrer code.", "user_id, event_id, timestamp", "referral_id, referring_user_id, referred_user_id", "acquisition_source", "string, timestamp", "referring_user_id != referred_user_id", "Backend", "Track top-of-funnel referral signups", "Referred Registrations", "Proposed"], ["EVT-24", "referral_activated", "Referrals", "Referred friend completes qualifying action", "Invitee meets minimum activity threshold.", "user_id, event_id, timestamp", "referral_id, referring_user_id, referred_user_id, activation_milestone", "days_to_activate", "string, int, timestamp", "Must follow referral_registered", "Backend", "Separate genuine referrals from dormant signups", "Referral Activation Rate", "Proposed"], ["EVT-25", "referral_converted", "Referrals", "Referral bonus credited to referrer", "Referral lifecycle completes with valid reward.", "user_id, event_id, timestamp", "referral_id, referring_user_id, referred_user_id, reward_id", "bonus_amount", "string, decimal, timestamp", "Must follow referral_activated", "Backend", "Measure true paid referral conversions", "Referral Conversion Rate", "Proposed"], ["EVT-26", "wallet_transaction_created", "Wallet", "Ledger entry initiated in wallet", "System creates a pending or immediate ledger entry.", "user_id, event_id, timestamp", "transaction_id, transaction_type, amount, unit, status", "reference_id", "string, decimal, timestamp", "transaction_id unique; amount != 0", "Backend Ledger", "Audit every wallet state initiation", "Wallet Transaction Count", "Proposed"], ["EVT-27", "wallet_transaction_completed", "Wallet", "Ledger entry settles into balance", "Wallet transaction reaches final settled status.", "user_id, event_id, timestamp", "transaction_id, transaction_type, amount, unit, post_balance", "reference_id", "string, decimal, timestamp", "post_balance >= 0", "Backend Ledger", "Reconcile settled wallet balances", "Net Wallet Credit Volume", "Proposed"], ["EVT-28", "wallet_transaction_reversed", "Wallet", "Settled ledger entry is offset", "System posts offsetting reversal transaction.", "user_id, event_id, timestamp", "transaction_id, parent_transaction_id, amount, unit, reversal_reason", "admin_ticket_id", "string, decimal, timestamp", "parent_transaction_id exists", "Backend Ledger", "Track wallet adjustments and clawbacks", "Wallet Reversal Volume", "Proposed"], ["EVT-29", "withdrawal_requested", "Withdrawals", "User submits cash-out/payout form", "User requests withdrawal from available wallet balance.", "user_id, event_id, timestamp", "withdrawal_id, transaction_id, requested_amount, unit, payout_method", "session_id", "string, decimal, timestamp", "requested_amount > 0", "Backend", "Measure payout demand and queue inflow", "Withdrawal Requests, Volume", "Proposed"], ["EVT-30", "withdrawal_processing", "Withdrawals", "Payout enters review or payment gateway", "Withdrawal transitions from Requested to Processing.", "user_id, event_id, timestamp", "withdrawal_id, payout_method, processor_name", "queue_wait_sec", "string, int, timestamp", "Must follow withdrawal_requested", "Backend", "Measure internal review latency", "Pending Withdrawal Queue", "Proposed"], ["EVT-31", "withdrawal_completed", "Withdrawals", "Payment provider confirms disbursement", "Funds/vouchers successfully delivered to user.", "user_id, event_id, timestamp", "withdrawal_id, transaction_id, settled_amount, payout_method, total_processing_sec", "external_payout_ref", "string, decimal, int", "total_processing_sec >= 0", "Backend", "Measure payout SLA and fulfillment reliability", "Withdrawal Completion Rate, Median SLA", "Proposed"], ["EVT-32", "withdrawal_rejected", "Withdrawals", "Compliance or gateway declines payout", "Withdrawal rejected and funds unlocked/refunded.", "user_id, event_id, timestamp", "withdrawal_id, payout_method, rejection_reason_category", "refund_transaction_id", "string, timestamp", "rejection_reason_category in enum", "Backend", "Identify payout friction and compliance blocks", "Withdrawal Rejection Rate", "Proposed"]]}, "dictionary": {"headers": ["Field #", "Entity", "Field Name", "Data Type", "Definition", "Example", "Required", "Allowed Values", "Validation", "Source", "Sensitivity", "Analytical Use", "Status"], "rows": [["DD-001", "Users", "user_id", "STRING", "Unique immutable identifier assigned to each registered VELOOP user.", "VLUSR000142", "Yes", "Alphanumeric ID", "Unique, NOT NULL, length=11", "Backend Auth", "Internal", "Primary join key across all user fact tables", "Confirmed"], ["DD-002", "Users", "registration_datetime", "TIMESTAMP", "UTC date and time when the user completed initial account registration.", "2026-04-12 09:15:30", "Yes", "ISO-8601 UTC", "Valid timestamp <= current_timestamp", "Backend Auth", "Internal", "Cohort grouping and signup trend analysis", "Confirmed"], ["DD-003", "Users", "acquisition_source", "STRING", "Primary channel through which the user discovered and joined VELOOP.", "Organic Search", "Yes", "Organic Search, Direct, Social Media, Referral, WhatsApp, Telegram, Other", "Must match approved channel enum", "Attribution", "Internal", "Channel acquisition volume and LTV comparison", "Confirmed"], ["DD-004", "Users", "referral_source_detail", "STRING", "Specific referral code or campaign tag associated with user acquisition.", "REF_88412", "No", "Free text / Code", "Nullable; max 64 chars; trimmed", "Attribution", "Internal", "Campaign and referrer attribution", "Confirmed"], ["DD-005", "Users", "primary_device", "STRING", "Most frequently used device hardware type for the user account.", "Android", "Yes", "Android, iOS, Desktop, Tablet", "Allowed device enum", "Client Telemetry", "Internal", "Device segmentation and UX optimization", "Confirmed"], ["DD-006", "Users", "platform", "STRING", "Primary client application surface used by the user.", "Web", "Yes", "Web, Android_App, iOS_App", "Allowed platform enum", "Client Telemetry", "Internal", "Cross-platform adoption reporting", "Confirmed"], ["DD-007", "Users", "country", "STRING", "ISO 3166-1 alpha-2 country code of the user account.", "IN", "Yes", "Valid 2-letter ISO country code", "Length = 2 uppercase letters", "GeoIP / Profile", "Internal", "Regional payout eligibility and market sizing", "Confirmed"], ["DD-008", "Users", "age_group", "STRING", "Coarse age bracket of the user to support demographic insights without storing DOB.", "25-34", "No", "18-24, 25-34, 35-44, 45-54, 55+", "Allowed bracket enum", "User Profile", "Internal", "Demographic segmentation", "Proposed"], ["DD-009", "Users", "account_status", "STRING", "Current operational state of the user account.", "Active", "Yes", "Active, Inactive, Suspended, Pending Verification, Closed", "Allowed status enum", "Backend Auth", "Internal", "Active vs. suspended/dormant user reporting", "Confirmed"], ["DD-010", "Users", "email_verification_status", "STRING", "Indicates whether the user has verified their email address.", "Verified", "Yes", "Verified, Unverified, Pending", "Allowed enum", "Backend Auth", "Internal", "Signup quality and verification funnel", "Confirmed"], ["DD-011", "Users", "onboarding_status", "STRING", "Current completion state of the user onboarding checklist.", "Completed", "Yes", "Not Started, Started, Completed", "Allowed enum", "Backend Profile", "Internal", "Onboarding conversion rate", "Confirmed"], ["DD-012", "Users", "last_login_datetime", "TIMESTAMP", "Most recent UTC timestamp of an authenticated user login.", "2026-09-14 18:42:10", "No", "ISO-8601 UTC", ">= registration_datetime when not null", "Backend Auth", "Internal", "Recency, dormancy, and churn classification", "Confirmed"], ["DD-013", "Sessions", "session_id", "STRING", "Unique identifier for a single continuous user interaction session.", "VLSES004819", "Yes", "Alphanumeric / UUID", "Unique, NOT NULL", "Session Service", "Internal", "Session grouping and funnel stitching", "Confirmed"], ["DD-014", "Sessions", "user_id", "STRING", "Foreign key referencing the user who initiated the session.", "VLUSR000142", "Yes", "Valid Users.user_id", "Must exist in Users table", "Session Service", "Internal", "Links sessions to user cohorts", "Confirmed"], ["DD-015", "Sessions", "session_start", "TIMESTAMP", "UTC timestamp when the session began.", "2026-06-10 14:00:05", "Yes", "ISO-8601 UTC", "NOT NULL; <= session_end", "Session Service", "Internal", "Peak usage hour and DAU calculation", "Confirmed"], ["DD-016", "Sessions", "session_end", "TIMESTAMP", "UTC timestamp when the session ended or timed out.", "2026-06-10 14:03:45", "Yes", "ISO-8601 UTC", ">= session_start", "Session Service", "Internal", "Session duration calculation", "Confirmed"], ["DD-017", "Sessions", "session_duration_seconds", "INTEGER", "Total elapsed duration of the session in seconds.", "220", "Yes", ">= 0", "Integer >= 0", "Session Service", "Internal", "Engagement depth and stickiness", "Confirmed"], ["DD-018", "Sessions", "entry_point", "STRING", "First feature or screen loaded at the start of the session.", "Daily Reward", "Yes", "Valid feature/screen name", "Non-empty trimmed string", "Client Telemetry", "Internal", "Entry-point conversion analysis", "Confirmed"], ["DD-019", "Sessions", "exit_feature", "STRING", "Last feature interacted with before session termination.", "Wallet", "No", "Valid feature/screen name", "Nullable; trimmed string", "Client Telemetry", "Internal", "Drop-off and exit-page analysis", "Confirmed"], ["DD-020", "Sessions", "events_in_session", "INTEGER", "Count of telemetry events recorded within the session.", "7", "Yes", ">= 1", "Integer >= 1", "Session Aggregator", "Internal", "Session intensity metric", "Confirmed"], ["DD-021", "Sessions", "session_status", "STRING", "Final state of the session lifecycle.", "Completed", "Yes", "Active, Completed, Timed_Out", "Allowed enum", "Session Service", "Internal", "Filter incomplete vs completed sessions", "Confirmed"], ["DD-022", "Feature_Events", "event_id", "STRING", "Unique immutable identifier for each individual telemetry event.", "VLEVT019284", "Yes", "UUID / Alphanumeric", "Unique, NOT NULL (dedup key)", "Event Collector", "Internal", "Exact-once deduplication", "Confirmed"], ["DD-023", "Feature_Events", "user_id", "STRING", "Foreign key identifying the user who triggered or received the event.", "VLUSR000142", "Yes", "Valid Users.user_id", "Must exist in Users table", "Event Collector", "Internal", "User-level behavioral aggregation", "Confirmed"], ["DD-024", "Feature_Events", "session_id", "STRING", "Foreign key linking the event to its parent session (nullable for async backend events).", "VLSES004819", "No", "Valid Sessions.session_id", "Must exist in Sessions when not null", "Event Collector", "Internal", "Within-session sequence analysis", "Confirmed"], ["DD-025", "Feature_Events", "event_datetime", "TIMESTAMP", "UTC timestamp when the event occurred.", "2026-06-10 14:01:12", "Yes", "ISO-8601 UTC", "NOT NULL, valid ISO timestamp", "Event Collector", "Internal", "Chronological ordering and DAU/MAU", "Confirmed"], ["DD-026", "Feature_Events", "feature_name", "STRING", "Canonical product module where the event occurred.", "Watch Ads", "Yes", "Approved VELOOP feature list", "Canonical Title Case; trimmed", "Event Collector", "Internal", "Feature adoption and usage share", "Confirmed"], ["DD-027", "Feature_Events", "event_name", "STRING", "Standardized object_action name describing the specific event.", "task_completed", "Yes", "Approved Event Tracking Plan names", "Lowercase snake_case", "Event Collector", "Internal", "Funnel conversion and event counts", "Proposed"], ["DD-028", "Feature_Events", "event_status", "STRING", "Outcome status of the recorded event.", "Success", "Yes", "Started, Success, Failed, Abandoned, Pending", "Canonical Title Case; no spaces", "Event Collector", "Internal", "Success vs failure rate calculation", "Confirmed"], ["DD-029", "Feature_Events", "sequence_number", "INTEGER", "Ordinal position of the event within the user session.", "3", "Yes", ">= 1", "Integer >= 1", "Client SDK", "Internal", "User journey pathing", "Confirmed"], ["DD-030", "Feature_Events", "reward_related_flag", "BOOLEAN", "Boolean flag indicating whether the event can trigger a reward.", "TRUE", "Yes", "TRUE, FALSE", "Boolean", "Event Collector", "Internal", "Filter earning vs browsing events", "Confirmed"], ["DD-031", "Feature_Events", "xp_related_flag", "BOOLEAN", "Boolean flag indicating whether the event awards XP progression.", "TRUE", "Yes", "TRUE, FALSE", "Boolean", "Event Collector", "Internal", "XP engagement attribution", "Confirmed"], ["DD-032", "Tasks", "task_id", "STRING", "Unique identifier for a configured task or offer in VELOOP.", "TSK_409", "Yes", "Alphanumeric ID", "Unique, NOT NULL", "Task Service", "Internal", "Task-level performance breakdown", "Confirmed"], ["DD-033", "Tasks", "task_title", "STRING", "Display title of the task shown to users.", "Watch 30s Partner Video", "Yes", "Non-empty string", "Max 150 chars", "Task Service", "Public", "Human-readable reporting labels", "Proposed"], ["DD-034", "Tasks", "task_category", "STRING", "Classification of task mechanic (Watch Ads, Survey, App Install, Quiz, Social).", "Watch Ads", "Yes", "Approved task categories", "Allowed enum", "Task Service", "Internal", "Category yield and completion comparison", "Confirmed"], ["DD-035", "Tasks", "provider_source", "STRING", "Internal module or third-party network supplying the task.", "Internal_AdEngine", "Yes", "Internal or approved partner enum", "Non-null string", "Task Service", "Internal", "Third-party partner SLA & quality tracking", "Proposed"], ["DD-036", "Tasks", "configured_reward_amount", "DECIMAL", "Configured payout amount upon valid completion.", "25.00", "Yes", ">= 0", "Decimal(12,2) >= 0", "Task Service", "Internal", "Expected vs actual reward audit", "Proposed"], ["DD-037", "Tasks", "configured_reward_unit", "STRING", "Currency/point unit awarded for the task (VES, XP, Gems, Tokens).", "VES", "Yes", "VES, XP, Gems, Tokens", "Allowed unit enum", "Task Service", "Internal", "Unit-specific liability forecasting", "Proposed"], ["DD-038", "Tasks", "task_active_flag", "BOOLEAN", "Indicates whether the task is currently live and eligible for users.", "TRUE", "Yes", "TRUE, FALSE", "Boolean", "Task Service", "Internal", "Inventory availability tracking", "Proposed"], ["DD-039", "Task_Activity", "activity_id", "STRING", "Unique primary key for a single user attempt on a task.", "VLACT008123", "Yes", "Alphanumeric / UUID", "Unique, NOT NULL", "Task Engine", "Internal", "Granular task funnel tracking", "Confirmed"], ["DD-040", "Task_Activity", "user_id", "STRING", "Foreign key referencing the user attempting the task.", "VLUSR000142", "Yes", "Valid Users.user_id", "Must exist in Users", "Task Engine", "Internal", "User task frequency and retention", "Confirmed"], ["DD-041", "Task_Activity", "task_id", "STRING", "Foreign key referencing the task definition.", "TSK_409", "Yes", "Valid Tasks.task_id", "Must exist in Tasks", "Task Engine", "Internal", "Task completion rate by task", "Confirmed"], ["DD-042", "Task_Activity", "session_id", "STRING", "Foreign key linking the task attempt to a session.", "VLSES004819", "No", "Valid Sessions.session_id", "Must exist in Sessions when not null", "Task Engine", "Internal", "Session-to-task conversion", "Confirmed"], ["DD-043", "Task_Activity", "task_viewed_at", "TIMESTAMP", "UTC timestamp when the user viewed the task.", "2026-06-10 14:01:00", "Yes", "ISO-8601 UTC", "NOT NULL", "Task Engine", "Internal", "View-to-start conversion", "Confirmed"], ["DD-044", "Task_Activity", "task_started_at", "TIMESTAMP", "UTC timestamp when the user started the task.", "2026-06-10 14:01:05", "No", "ISO-8601 UTC", ">= task_viewed_at when not null", "Task Engine", "Internal", "Start-to-complete duration", "Confirmed"], ["DD-045", "Task_Activity", "task_completed_at", "TIMESTAMP", "UTC timestamp when the task completed validation (null if failed/abandoned).", "2026-06-10 14:01:40", "No", "ISO-8601 UTC", ">= task_started_at; populated iff Completed", "Task Engine", "Internal", "Task completion duration & SLA", "Confirmed"], ["DD-046", "Task_Activity", "task_status", "STRING", "Terminal or current execution state of the task attempt.", "Completed", "Yes", "Completed, Failed, Abandoned, Pending", "Allowed status enum", "Task Engine", "Internal", "Completion, failure, and abandonment rates", "Confirmed"], ["DD-047", "Task_Activity", "failure_reason", "STRING", "Standardized reason code when task_status is Failed or Abandoned.", "Validation failed", "No", "Validation failed, Task unavailable, Timeout, Incomplete action, User exited, Tracking failed, System error", "Populated iff task_status in (Failed, Abandoned)", "Task Engine", "Internal", "Root-cause analysis of failed tasks", "Proposed"], ["DD-048", "Task_Activity", "reward_status", "STRING", "Fulfillment state of the reward associated with this task attempt.", "Credited", "Yes", "Credited, Not Credited, Pending, Reversed", "Allowed enum", "Task / Reward Engine", "Internal", "Separates task completion from reward credit", "Confirmed"], ["DD-049", "Rewards", "reward_id", "STRING", "Unique primary key for each individual reward issuance record.", "VLRWD005510", "Yes", "UUID / Alphanumeric", "Unique, NOT NULL", "Reward Engine", "Internal", "Audit trail of all issued rewards", "Proposed"], ["DD-050", "Rewards", "user_id", "STRING", "Foreign key referencing the user receiving the reward.", "VLUSR000142", "Yes", "Valid Users.user_id", "Must exist in Users", "Reward Engine", "Internal", "User-level reward earnings", "Proposed"], ["DD-051", "Rewards", "source_feature", "STRING", "Product feature that generated the reward (Task, Daily Reward, Spin, Referral).", "Task System", "Yes", "Approved feature enum", "Non-null canonical feature", "Reward Engine", "Internal", "Reward issuance breakdown by feature", "Proposed"], ["DD-052", "Rewards", "source_reference_id", "STRING", "Foreign key linking to activity_id, referral_id, spin_id, or mission_id.", "VLACT008123", "Yes", "Valid source entity ID", "Non-null reference string", "Reward Engine", "Internal", "End-to-end lineage from action to reward", "Proposed"], ["DD-053", "Rewards", "reward_amount", "DECIMAL", "Numeric quantity of reward units granted.", "25.00", "Yes", "> 0", "Decimal(14,4) > 0", "Reward Engine", "Internal", "Gross and net reward volume", "Proposed"], ["DD-054", "Rewards", "reward_unit", "STRING", "Unit of value credited (VES, XP, Gems, Tokens).", "VES", "Yes", "VES, XP, Gems, Tokens", "Allowed unit enum", "Reward Engine", "Internal", "Multi-currency economy balancing", "Proposed"], ["DD-055", "Rewards", "reward_status", "STRING", "Lifecycle state of the reward record.", "Credited", "Yes", "Pending, Credited, Reversed, Corrected", "Allowed status enum", "Reward Engine", "Internal", "Pending vs settled vs reversed rewards", "Proposed"], ["DD-056", "Rewards", "reward_created_at", "TIMESTAMP", "UTC timestamp when the reward record was created.", "2026-06-10 14:01:41", "Yes", "ISO-8601 UTC", "NOT NULL", "Reward Engine", "Internal", "Daily reward issuance time-series", "Proposed"], ["DD-057", "Wallet_Transactions", "transaction_id", "STRING", "Unique immutable primary key for every wallet ledger entry.", "VLTXN009901", "Yes", "UUID / Alphanumeric", "Unique, NOT NULL", "Wallet Ledger", "Restricted", "Financial reconciliation and deduplication", "Proposed"], ["DD-058", "Wallet_Transactions", "user_id", "STRING", "Foreign key referencing the wallet owner.", "VLUSR000142", "Yes", "Valid Users.user_id", "Must exist in Users", "Wallet Ledger", "Restricted", "User wallet balance computation", "Proposed"], ["DD-059", "Wallet_Transactions", "transaction_datetime", "TIMESTAMP", "UTC timestamp when the ledger transaction was recorded.", "2026-06-10 14:01:42", "Yes", "ISO-8601 UTC", "NOT NULL", "Wallet Ledger", "Restricted", "Chronological ledger audit", "Proposed"], ["DD-060", "Wallet_Transactions", "transaction_type", "STRING", "Accounting classification of the ledger entry.", "reward_credit", "Yes", "reward_credit, redemption, exchange_debit, exchange_credit, reversal, adjustment", "Allowed ledger enum", "Wallet Ledger", "Restricted", "Credit vs redemption vs reversal flows", "Proposed"], ["DD-061", "Wallet_Transactions", "amount", "DECIMAL", "Signed or directional numeric value of the transaction.", "25.00", "Yes", "!= 0", "Decimal(14,4) != 0", "Wallet Ledger", "Restricted", "Net wallet flow calculation", "Proposed"], ["DD-062", "Wallet_Transactions", "unit", "STRING", "Currency or point denomination of the wallet entry.", "VES", "Yes", "VES, Gems, Tokens", "Allowed wallet unit enum", "Wallet Ledger", "Restricted", "Ledger isolation by currency", "Proposed"], ["DD-063", "Wallet_Transactions", "transaction_status", "STRING", "Settlement status of the ledger entry.", "Completed", "Yes", "Pending, Completed, Failed, Reversed", "Allowed status enum", "Wallet Ledger", "Restricted", "Filter settled vs pending transactions", "Proposed"], ["DD-064", "Wallet_Transactions", "reference_id", "STRING", "External or upstream ID (reward_id or withdrawal_id) triggering this entry.", "VLRWD005510", "Yes", "Valid upstream ID", "Non-null reference", "Wallet Ledger", "Restricted", "Cross-ledger traceability", "Proposed"], ["DD-065", "Wallet_Transactions", "parent_transaction_id", "STRING", "References original transaction_id when transaction_type is reversal or adjustment.", "NULL", "No", "Valid Wallet_Transactions.transaction_id", "Required iff type in (reversal, adjustment)", "Wallet Ledger", "Restricted", "Audit linkage for clawbacks/corrections", "Proposed"], ["DD-066", "Withdrawals", "withdrawal_id", "STRING", "Unique primary key for each user withdrawal/payout request.", "VLWDR000318", "Yes", "UUID / Alphanumeric", "Unique, NOT NULL", "Payout Service", "Restricted", "Withdrawal lifecycle & SLA tracking", "Proposed"], ["DD-067", "Withdrawals", "user_id", "STRING", "Foreign key referencing the user requesting payout.", "VLUSR000142", "Yes", "Valid Users.user_id", "Must exist in Users", "Payout Service", "Restricted", "Payout concentration & user cash-out rate", "Proposed"], ["DD-068", "Withdrawals", "transaction_id", "STRING", "Foreign key linking to the corresponding wallet redemption debit transaction.", "VLTXN010204", "Yes", "Valid Wallet_Transactions.transaction_id", "Must exist in Wallet_Transactions", "Payout Service", "Restricted", "Reconciles payout request to wallet debit", "Proposed"], ["DD-069", "Withdrawals", "requested_amount", "DECIMAL", "Amount requested for withdrawal by the user.", "500.00", "Yes", "> 0", "Decimal(14,2) > 0", "Payout Service", "Restricted", "Total payout volume and liability", "Proposed"], ["DD-070", "Withdrawals", "payout_method", "STRING", "Selected disbursement rail (UPI, Bank Transfer, Gift Card, Crypto Voucher).", "UPI", "Yes", "Approved payout methods enum", "Allowed method enum", "Payout Service", "Restricted", "Payout method mix and failure comparison", "Proposed"], ["DD-071", "Withdrawals", "requested_at", "TIMESTAMP", "UTC timestamp when user submitted the withdrawal request.", "2026-07-01 10:00:00", "Yes", "ISO-8601 UTC", "NOT NULL", "Payout Service", "Restricted", "Start timestamp for SLA calculation", "Proposed"], ["DD-072", "Withdrawals", "processing_at", "TIMESTAMP", "UTC timestamp when withdrawal entered review/gateway processing.", "2026-07-01 10:05:12", "No", "ISO-8601 UTC", ">= requested_at when not null", "Payout Service", "Restricted", "Internal review queue wait time", "Proposed"], ["DD-073", "Withdrawals", "finalized_at", "TIMESTAMP", "UTC timestamp when withdrawal reached Completed, Rejected, or Reversed.", "2026-07-01 10:12:45", "No", "ISO-8601 UTC", ">= requested_at when terminal", "Payout Service", "Restricted", "End-to-end withdrawal processing duration", "Proposed"], ["DD-074", "Withdrawals", "withdrawal_status", "STRING", "Current state of the withdrawal request.", "Completed", "Yes", "Requested, Under Review, Processing, Completed, Rejected, Reversed", "Allowed status enum", "Payout Service", "Restricted", "Completion, pending, and rejection rates", "Proposed"], ["DD-075", "Referrals", "referral_id", "STRING", "Unique primary key for each referral invitation/attribution record.", "VLREF000712", "Yes", "UUID / Alphanumeric", "Unique, NOT NULL", "Referral Service", "Internal", "Referral funnel tracking", "Proposed"], ["DD-076", "Referrals", "referring_user_id", "STRING", "Foreign key referencing the existing user who shared the referral.", "VLUSR000142", "Yes", "Valid Users.user_id", "Must exist in Users; != referred_user_id", "Referral Service", "Internal", "Top referrers and viral coefficient", "Proposed"], ["DD-077", "Referrals", "referred_user_id", "STRING", "Foreign key referencing the newly registered invitee (null until registration).", "VLUSR000891", "No", "Valid Users.user_id", "Must exist in Users when populated", "Referral Service", "Internal", "Links invitee cohort to referrer", "Proposed"], ["DD-078", "Referrals", "referral_created_at", "TIMESTAMP", "UTC timestamp when the referral link/invite was generated.", "2026-05-02 11:20:00", "Yes", "ISO-8601 UTC", "NOT NULL", "Referral Service", "Internal", "Invite-to-signup latency", "Proposed"], ["DD-079", "Referrals", "referral_activated_at", "TIMESTAMP", "UTC timestamp when the referred user completed qualifying activation criteria.", "2026-05-03 16:45:00", "No", "ISO-8601 UTC", ">= referral_created_at when populated", "Referral Service", "Internal", "Measures genuine referral activation", "Proposed"], ["DD-080", "Referrals", "referral_status", "STRING", "Current funnel state of the referral record.", "Converted", "Yes", "Created, Registered, Activated, Converted, Expired", "Allowed status enum", "Referral Service", "Internal", "Referral funnel conversion rates", "Proposed"]]}, "kpis": {"headers": ["KPI ID", "Domain", "KPI Name", "Definition", "Formula", "Required Fields", "Data Source", "Frequency", "Stakeholder", "Business Purpose", "Interpretation", "Limitation", "Calculable Now?", "Status"], "rows": [["KPI-01", "User", "New User Registrations", "Total unique users completing account registration in period.", "COUNT(DISTINCT user_id) WHERE registration_datetime IN period", "user_id, registration_datetime", "Users", "Daily", "Growth / Exec", "Measure top-of-funnel acquisition velocity.", "Higher values indicate stronger acquisition inflow.", "Does not reflect email verification or activation.", "Yes", "Confirmed"], ["KPI-02", "User", "Daily Active Users (DAU)", "Unique users generating >= 1 qualifying activity event in a calendar day.", "COUNT(DISTINCT user_id) WHERE active_flag = 1 AND activity_date = D", "user_id, activity_date, active_flag", "Daily_Activity", "Daily", "Product / Exec", "Measure daily active ecosystem reach.", "Tracks daily habit and product health.", "Sensitive to definition of qualifying event.", "Yes", "Confirmed"], ["KPI-03", "User", "Monthly Active Users (MAU)", "Unique users generating >= 1 qualifying activity event in trailing 30 days.", "COUNT(DISTINCT user_id) WHERE activity_date BETWEEN D-29 AND D", "user_id, activity_date", "Daily_Activity", "Daily / Monthly", "Exec / Product", "Measure broad active user base.", "Indicates overall addressable active audience.", "Masks intra-month churn if viewed alone.", "Yes", "Confirmed"], ["KPI-04", "User", "DAU/MAU Stickiness Ratio", "Proportion of monthly active users engaging on an average day.", "(DAU / MAU) * 100", "user_id, activity_date", "Daily_Activity", "Daily / Weekly", "Product", "Evaluate habitual daily engagement.", "Higher ratio signals strong daily return habit.", "Influenced by daily check-in reward mechanics.", "Yes", "Confirmed"], ["KPI-05", "User", "Onboarding Completion Rate", "Percentage of registered users who complete onboarding.", "(COUNT(DISTINCT user_id WHERE onboarding_status='Completed') / COUNT(DISTINCT user_id)) * 100", "user_id, onboarding_status", "Users", "Weekly", "Product / UX", "Assess new-user setup friction.", "Low rate signals UX friction in initial setup.", "Lacks step-by-step drop-off granularity currently.", "Yes", "Confirmed"], ["KPI-06", "User", "Dormant / Inactive User Rate", "Share of registered accounts with no activity in trailing 30 days.", "(COUNT(DISTINCT user_id WHERE is_active_30d='No') / COUNT(DISTINCT user_id)) * 100", "user_id, is_active_30d", "Users", "Weekly", "Lifecycle / CRM", "Quantify dormant user pool for re-engagement.", "Rising rate indicates retention decay.", "Includes newly registered unverified accounts.", "Yes", "Confirmed"], ["KPI-07", "Engagement", "Feature Adoption Rate", "Share of active users interacting with a specific feature in period.", "(COUNT(DISTINCT user_id WHERE feature_name=X) / DAU_or_MAU) * 100", "user_id, feature_name, event_datetime", "Feature_Events", "Weekly", "Product", "Identify core vs underutilized features.", "High adoption confirms product-market fit of module.", "Impression events must be excluded from active use.", "Yes", "Confirmed"], ["KPI-08", "Engagement", "Task Starts", "Total task execution attempts initiated by users.", "COUNT(activity_id) WHERE task_started_at IS NOT NULL", "activity_id, task_started_at", "Task_Activity", "Daily", "Product / Ops", "Measure task demand and inventory engagement.", "Reflects user willingness to attempt tasks.", "Does not guarantee task completion or payout.", "Yes", "Confirmed"], ["KPI-09", "Engagement", "Task Completions", "Total task attempts reaching validated Completed status.", "COUNT(activity_id) WHERE task_status = 'Completed'", "activity_id, task_status", "Task_Activity", "Daily", "Product / Ops", "Track gross productive task output.", "Direct driver of platform value and rewards.", "Includes tasks awaiting async reward settlement.", "Yes", "Confirmed"], ["KPI-10", "Engagement", "Task Completion Rate", "Percentage of started tasks that finish with Completed status.", "(COUNT(activity_id WHERE task_status='Completed') / COUNT(activity_id WHERE task_started_at IS NOT NULL)) * 100", "activity_id, task_started_at, task_status", "Task_Activity", "Daily", "Product / Ops", "Monitor task reliability and UX clarity.", "Drops signal broken 3rd-party offers or UX bugs.", "Varies significantly across task categories.", "Yes", "Confirmed"], ["KPI-11", "Engagement", "Repeat Feature Usage Rate", "Share of feature users returning to the same feature >= 2 days in 7d.", "(Users using Feature X on >=2 days in 7d / Users using Feature X in 7d) * 100", "user_id, feature_name, event_datetime", "Feature_Events", "Weekly", "Product", "Distinguish one-time curiosity from habit.", "High repeat rate proves sustained feature stickiness.", "Requires multi-day observation window.", "Yes", "Proposed"], ["KPI-12", "Engagement", "Average Session Duration", "Mean elapsed seconds across completed user sessions.", "AVG(session_duration_seconds) WHERE session_status = 'Completed'", "session_id, session_duration_seconds, session_status", "Sessions", "Daily", "Product", "Track depth of user interaction per visit.", "Longer sessions suggest deeper feature exploration.", "Skewed by idle background tabs if timeout is long.", "Yes", "Confirmed"], ["KPI-13", "Reward", "Reward Credit Rate (Task)", "Share of completed tasks resulting in a Credited reward.", "(COUNT(activity_id WHERE reward_status='Credited') / COUNT(activity_id WHERE task_status='Completed')) * 100", "activity_id, task_status, reward_status", "Task_Activity", "Daily", "Ops / Finance", "Verify reward fulfillment reliability.", "Values <100% indicate pending or rejected credits.", "Supplied task table lacks monetary/point amount.", "Partial", "Confirmed"], ["KPI-14", "Reward", "Total Reward Transactions", "Count of all reward issuance records created in period.", "COUNT(reward_id) WHERE reward_created_at IN period", "reward_id, reward_created_at", "Rewards", "Daily", "Finance / Product", "Measure reward engine throughput.", "Tracks operational load on reward ledger.", "Rewards table not yet present in supplied Excel.", "No", "Proposed"], ["KPI-15", "Reward", "Gross Reward Credits by Unit", "Total reward value credited, segmented by unit (VES, XP, Gems, Tokens).", "SUM(reward_amount) WHERE reward_status='Credited' GROUP BY reward_unit", "reward_amount, reward_unit, reward_status", "Rewards", "Daily", "Finance / Economy", "Track gross currency/point inflation.", "Essential for managing token/point economy.", "Cannot sum across different reward units.", "No", "Proposed"], ["KPI-16", "Reward", "Reward Reversal Rate", "Percentage of credited rewards subsequently reversed.", "(COUNT(reward_id WHERE reward_status='Reversed') / COUNT(reward_id WHERE reward_status='Credited')) * 100", "reward_id, reward_status", "Rewards", "Weekly", "Risk / Finance", "Monitor clawbacks and invalid task completions.", "Spikes indicate partner chargebacks or abuse.", "Reversals often lag original credit by days.", "No", "Proposed"], ["KPI-17", "Reward", "Reward Share by Feature", "Percentage of total credited reward value originating from each feature.", "(SUM(reward_amount WHERE feature=X) / SUM(reward_amount)) * 100", "source_feature, reward_amount, reward_unit", "Rewards", "Weekly", "Product / Economy", "Identify primary cost/yield drivers in ecosystem.", "Helps rebalance payout rates across features.", "Must be computed separately per reward_unit.", "No", "Proposed"], ["KPI-18", "Wallet", "Wallet Transaction Count", "Total settled ledger entries across all transaction types.", "COUNT(transaction_id) WHERE transaction_status = 'Completed'", "transaction_id, transaction_status", "Wallet_Transactions", "Daily", "Finance / Eng", "Monitor wallet ledger activity volume.", "Tracks overall financial ledger utilization.", "Wallet_Transactions table missing in supplied files.", "No", "Proposed"], ["KPI-19", "Wallet", "Net Wallet Credit Volume", "Total settled credits minus reversals and adjustments per unit.", "SUM(CASE WHEN tx_type='reward_credit' THEN amount WHEN tx_type IN ('reversal','adjustment') THEN -ABS(amount) ELSE 0 END)", "transaction_type, amount, unit, transaction_status", "Wallet_Transactions", "Daily", "Finance", "Measure net liability added to user wallets.", "Core accounting metric for balance sheet liability.", "Must exclude Pending transactions.", "No", "Proposed"], ["KPI-20", "Wallet", "Redemption Activity Volume", "Total settled value redeemed by users for payouts or exchanges.", "SUM(ABS(amount)) WHERE transaction_type='redemption' AND transaction_status='Completed'", "transaction_type, amount, unit, transaction_status", "Wallet_Transactions", "Daily", "Finance / Ops", "Measure value flowing out of user wallets.", "Indicates user demand for cashing out rewards.", "Includes payouts still in external gateway transit.", "No", "Proposed"], ["KPI-21", "Wallet", "Wallet Reversal Volume", "Total value offset via reversal ledger entries.", "SUM(ABS(amount)) WHERE transaction_type='reversal' AND transaction_status='Completed'", "transaction_type, amount, unit, transaction_status", "Wallet_Transactions", "Weekly", "Finance / Risk", "Quantify post-credit balance adjustments.", "High volume warrants upstream validation review.", "Requires strict parent_transaction_id integrity.", "No", "Proposed"], ["KPI-22", "Wallet", "Active Wallet Holder Rate", "Share of MAU holding a positive redeemable balance (> 0).", "(COUNT(DISTINCT user_id WHERE balance > 0) / MAU) * 100", "user_id, amount, unit", "Wallet_Transactions", "Monthly", "Product / Finance", "Measure engaged users with stored value.", "Stored value correlates strongly with retention.", "Requires snapshot or cumulative ledger aggregation.", "No", "Proposed"], ["KPI-23", "Withdrawal", "Withdrawal Requests", "Total payout requests submitted by users in period.", "COUNT(withdrawal_id) WHERE requested_at IN period", "withdrawal_id, requested_at", "Withdrawals", "Daily", "Operations / Finance", "Track payout demand and cash outflow pipeline.", "Spikes may follow major promotions or milestones.", "Withdrawals table missing in supplied workbook.", "No", "Proposed"], ["KPI-24", "Withdrawal", "Completed Withdrawals", "Total payout requests successfully disbursed to users.", "COUNT(withdrawal_id) WHERE withdrawal_status = 'Completed'", "withdrawal_id, withdrawal_status", "Withdrawals", "Daily", "Operations / Finance", "Measure fulfilled cash-out volume.", "Confirms end-to-end payout delivery.", "Depends on timely webhook from payment gateway.", "No", "Proposed"], ["KPI-25", "Withdrawal", "Withdrawal Completion Rate", "Percentage of finalized withdrawal requests ending in Completed.", "(COUNT(status='Completed') / COUNT(status IN ('Completed','Rejected','Reversed'))) * 100", "withdrawal_id, withdrawal_status", "Withdrawals", "Weekly", "Operations / Exec", "Measure payout reliability and user trust.", "Low rate signals payment rail or KYC friction.", "Excludes in-flight Pending requests from denominator.", "No", "Proposed"], ["KPI-26", "Withdrawal", "Pending Withdrawal Queue", "Point-in-time count and value of unfinalized withdrawals.", "COUNT(withdrawal_id), SUM(requested_amount) WHERE withdrawal_status IN ('Requested','Under Review','Processing')", "withdrawal_id, requested_amount, withdrawal_status", "Withdrawals", "Hourly / Daily", "Operations", "Monitor operational backlog and liquidity needs.", "Growing queue indicates review or gateway bottleneck.", "Point-in-time snapshot metric.", "No", "Proposed"], ["KPI-27", "Withdrawal", "Withdrawal Rejection Rate", "Percentage of finalized withdrawals declined or rejected.", "(COUNT(status='Rejected') / COUNT(status IN ('Completed','Rejected','Reversed'))) * 100", "withdrawal_id, withdrawal_status", "Withdrawals", "Weekly", "Operations / Risk", "Identify payout compliance or method failures.", "High rejection rate harms user trust and retention.", "Requires rejection_reason_category for actionability.", "No", "Proposed"], ["KPI-28", "Withdrawal", "Median Withdrawal Processing Time", "Median elapsed time from requested_at to finalized_at (hours).", "MEDIAN(TIMESTAMPDIFF(SECOND, requested_at, finalized_at)) / 3600", "requested_at, finalized_at, withdrawal_status", "Withdrawals", "Weekly", "Operations", "Track payout SLA performance without outlier skew.", "Lower median indicates faster user payout experience.", "Median is preferred over mean due to manual review outliers.", "No", "Proposed"], ["KPI-29", "Referral", "Referrals Created", "Total referral invitations/links generated by existing users.", "COUNT(referral_id) WHERE referral_created_at IN period", "referral_id, referral_created_at", "Referrals", "Daily", "Growth", "Measure organic sharing activity.", "Top of viral acquisition funnel.", "Referrals table missing in supplied Excel files.", "No", "Proposed"], ["KPI-30", "Referral", "Referred Registrations", "Count of new users registering via a valid referral link.", "COUNT(referral_id) WHERE referred_user_id IS NOT NULL", "referral_id, referred_user_id", "Referrals", "Daily", "Growth", "Track invite-to-signup conversion.", "Shows effectiveness of referral landing flow.", "Registration alone does not prove genuine user quality.", "No", "Proposed"], ["KPI-31", "Referral", "Referral Activation Rate", "Share of referred signups completing qualifying activation criteria.", "(COUNT(referral_activated_at IS NOT NULL) / COUNT(referred_user_id IS NOT NULL)) * 100", "referral_id, referred_user_id, referral_activated_at", "Referrals", "Weekly", "Growth / Product", "Measure quality of referred users.", "Separates active new members from low-intent signups.", "Requires clear product definition of activation milestone.", "No", "Proposed"], ["KPI-32", "Referral", "Referral Conversion Rate", "Percentage of created referrals resulting in a converted reward.", "(COUNT(referral_status='Converted') / COUNT(referral_id)) * 100", "referral_id, referral_status", "Referrals", "Weekly", "Growth / Finance", "Measure end-to-end viral funnel efficiency.", "True ROI metric for referral incentive spend.", "Delayed by time window allowed for invitee activation.", "No", "Proposed"], ["KPI-33", "Support/Content", "Support Ticket Volume", "Total support tickets submitted by users in period.", "COUNT(ticket_id) WHERE created_at IN period", "ticket_id, created_at", "Support_Tickets", "Daily / Weekly", "Support / Product", "Monitor user friction and bug reports.", "Spikes correlate with payout delays or broken tasks.", "Support schema not yet implemented in product data.", "No", "To Be Verified"], ["KPI-34", "Support/Content", "Issue Category Distribution", "Percentage breakdown of support tickets by root-cause category.", "(COUNT(ticket_id WHERE category=X) / COUNT(ticket_id)) * 100", "ticket_id, issue_category", "Support_Tickets", "Weekly", "Support / Product", "Prioritize product and operational fixes.", "Highlights top pain points (e.g., Missing Reward, Payout).", "Depends on accurate ticket tagging taxonomy.", "No", "To Be Verified"], ["KPI-35", "Support/Content", "Help Center Engagement Rate", "Share of active users viewing >= 1 help article in period.", "(COUNT(DISTINCT user_id in help_article_viewed) / MAU) * 100", "user_id, event_name, event_datetime", "Feature_Events", "Weekly", "Support / Content", "Evaluate self-service documentation reach.", "High views paired with low tickets signals good deflection.", "Requires help_article_viewed instrumentation.", "No", "To Be Verified"]]}, "dq_audit": {"headers": ["Issue ID", "Dataset", "Field", "Issue Type", "Records Affected", "Severity", "Detection Logic", "Likely Cause", "Correction", "Prevention", "Pipeline Gate", "Owner", "Status"], "rows": [["DQ-001", "Users_Messy_Audit", "user_id", "Duplicate Primary Key", "8", "Critical", "df['user_id'].duplicated().sum() -> 8 duplicate rows (1,008 vs 1,000 clean)", "Retry logic during user ingestion or missing PRIMARY KEY constraint on staging table.", "Deduplicate retaining earliest registration_datetime and latest last_login_datetime.", "Enforce UNIQUE/PRIMARY KEY constraint on user_id and idempotent upsert at API.", "Ingestion & Raw Layer", "Backend / Data Eng", "Open"], ["DQ-002", "Users_Messy_Audit", "registration_datetime", "Malformed Date", "1", "High", "pd.to_datetime(errors='coerce') -> '2026-14-02 12:00' on VLUSR000024 (month 14 invalid)", "Non-ISO string formatting or manual test record injection without date parser validation.", "Quarantine record and recover true UTC timestamp from auth audit logs.", "Enforce strict ISO-8601 UTC timestamp generation server-side; reject invalid dates.", "Application / Collection", "Backend Eng", "Open"], ["DQ-003", "Users_Messy_Audit", "registration_datetime", "Missing Required Timestamp", "1", "High", "df['registration_datetime'].isnull().sum() -> 1 null record", "Partial write failure during account creation.", "Backfill from auth service creation log; exclude from cohort charts until resolved.", "Enforce NOT NULL constraint with database DEFAULT CURRENT_TIMESTAMP.", "Application / Raw Layer", "Backend Eng", "Open"], ["DQ-004", "Users_Messy_Audit", "age, city, primary_device, acquisition_source, onboarding_status, email_verification_status", "Unexpected Nulls", "6", "Medium", "Column-by-column null diff vs Users_1000_Clean (1 unexpected null in each of 6 required fields)", "Incomplete client payload accepted without schema validation.", "Impute categorical nulls as 'Unknown' in BI layer; flag incomplete profiles.", "Add JSON Schema required-field validation at Event/User Collector API.", "Data Collection", "Backend / Data Eng", "Open"], ["DQ-005", "Users_Messy_Audit", "gender", "Unexpected Null", "1", "Low", "df['gender'].isnull().sum() -> 1 null vs 0 in clean", "Optional field submitted as null instead of 'Prefer not to say'.", "Map NULL to 'Prefer not to say' or 'Unknown' in analytical view.", "Set default enum value 'Prefer not to say' in client/API serializer.", "Transformation", "Data Analytics", "Open"], ["DQ-006", "Users_1000_Clean", "days_since_registration", "Negative Calculated Value", "4", "Medium", "(df['days_since_registration'] < 0).sum() -> 4 rows with min = -0.8 days", "Derived snapshot reference timestamp was slightly earlier than latest 2026-09-15 signups.", "Recompute dynamically in SQL using GREATEST(0, TIMESTAMPDIFF(SECOND, reg_dt, snapshot_dt)/86400).", "Compute relative day offsets dynamically at query/ELT runtime using synchronized UTC clocks.", "Transformation / BI", "Data Analytics", "Open"], ["DQ-007", "10_Event_Data_Quality_Audit", "event_id", "Duplicate Events", "10", "Critical", "df['event_id'].duplicated().sum() -> 10 exact duplicate event rows (35,714 vs 35,704 clean)", "Client network retry or at-least-once message broker delivery without deduplication.", "Apply ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY ingested_at) = 1 in ELT.", "Implement idempotency key deduplication on event_id in ingestion pipeline.", "Raw -> Transformation", "Data Eng", "Open"], ["DQ-008", "10_Event_Data_Quality_Audit", "event_status", "Trailing Spaces & Inconsistent Capitalization", "4", "Medium", "s != s.str.strip() -> 4 rows with 'success ' (trailing space + lowercase) instead of 'Success'", "Unvalidated client-side string emission instead of canonical enum.", "Apply INITCAP(TRIM(event_status)) in staging transformation.", "Enforce strict enum validation ('Started','Success','Failed','Abandoned','Pending') at ingestion.", "Data Collection / Transform", "Backend / Data Eng", "Open"], ["DQ-009", "10_Event_Data_Quality_Audit", "feature_name", "Inconsistent Capitalization", "5", "Medium", "~df['feature_name'].isin(clean_features) -> 5 rows ('missions','wallet','daily reward','leaderboard','watch ads')", "Case mismatch across web vs mobile event emitters.", "Normalize via canonical lookup table / Title Case mapping in transformation layer.", "Standardize feature_name against a shared enum registry across all SDKs.", "Application / Transform", "Frontend / Data Eng", "Open"], ["DQ-010", "06_Milestones", "session_id", "Null Foreign Key on Async Milestones", "40", "Low", "df['session_id'].isnull().sum() -> 40 rows without session_id", "System-triggered or registration milestones occur outside an active interactive session.", "Document session_id as nullable for system/async milestones; use LEFT JOIN to Sessions.", "Explicitly tag milestone_origin ('Interactive' vs 'System_Async') in schema.", "Analytics Layer", "Data Analytics", "Open"]]}, "register": {"headers": ["Entry ID", "Entry Type", "Information / Unknown", "Why It Matters", "Source Checked", "Source Type", "Date Checked", "Risk Level", "Verification Owner", "Status", "Notes / Limitations"], "rows": [["S-001", "Source Fact", "VELOOP Task 01 scope defines 15+ product areas (accounts, ads, tasks, spins, streaks, missions, badges, levels, referrals, wallet, withdrawals, support) as a developing ecosystem.", "Establishes analytical scope without assuming every feature is currently live in production.", "Data_Analyst_01 (4).pdf (Sec 5)", "Internal", "2026-12-24", "Low", "Data Analytics", "Confirmed", "Brief explicitly prohibits assuming all listed features are production-ready."], ["S-002", "Source Fact", "Supplied data authenticity policy marks both Excel workbooks as fictional/simulated test records (01 Apr 2026 – 15 Sep 2026) — not actual VELOOP metrics.", "Prevents publishing simulated metrics as company statistics or performance claims.", "README_Data_Status & 09_README_Status sheets", "Simulated", "2026-12-24", "Low", "Data Analytics", "Confirmed", "Public repo copies strip synthetic full_name and email placeholder columns."], ["S-003", "Source Fact", "VELoop_Rewards_Data_01.xlsx provides 1,000 clean user rows (27 orig. cols; 25 sanitized) and 1,008 audit rows containing controlled duplicates, nulls, and malformed dates.", "Provides reproducible stress-test baseline for user-layer profiling and DQ checks.", "VELoop_Rewards_Data_01.xlsx", "Simulated", "2026-12-24", "Low", "Data Analytics", "Confirmed", "4 rows in clean sheet have negative days_since_registration (min = -0.8) from snapshot cutoff offset."], ["S-004", "Source Fact", "VELOOP_Simulated_User_Behavior_1000.xlsx provides 6 clean behavioral tables (65,929 total rows) with 0 orphan user_id/session_id keys plus 35,714 audit event rows.", "Validates join integrity and supports 12 User & Engagement KPI calculations.", "VELOOP_Simulated_User_Behavior_1000.xlsx", "Simulated", "2026-12-24", "Low", "Data Analytics", "Confirmed", "04_Daily_Activity task_count (13,909) differs from 05_Task_Activity (9,846 rows); flagged for single-source-of-truth rule."], ["S-005", "Source Fact", "Dedicated tables for Rewards Ledger, Wallet_Transactions, Withdrawals, Referrals, and Support_Tickets are absent from the supplied Excel packs.", "Directly explains why 22 of 35 catalogued KPIs cannot be calculated from current sample files.", "Both supplied Excel workbooks (all tabs inspected)", "Simulated", "2026-12-24", "High", "Data Analytics", "Confirmed", "Proposed schemas for these 5 entities are documented in Tab 04_Data_Dictionary_75+ and ER diagram."], ["A-001", "Assumption / Unknown", "Does the backend currently emit task_completed separately from reward_credited?", "Essential to distinguish task execution volume from financial reward liability.", "Data_Analyst_01 (4).pdf & Simulated Sheets", "Internal / Simulated", "2026-12-24", "Critical", "Backend Engineering", "To Be Verified", "Required before finalizing event pipeline contract; simulated 05_Task_Activity combines status columns."], ["A-002", "Assumption / Unknown", "Are Wallet_Transactions, Withdrawals, and Referrals tables already built in backend DB?", "Absent from supplied Excel files; required for all financial, payout, and referral KPIs.", "VELoop_Rewards_Data_01.xlsx & Behavior workbook", "Simulated", "2026-12-24", "Critical", "Backend Engineering", "To Be Verified", "Schema blueprints drafted as Proposed; must verify against actual production DB migrations."], ["A-003", "Assumption / Unknown", "Which reward units (VES, XP, Gems, Tokens) are convertible or redeemable for cash withdrawals?", "Determines wallet ledger currency isolation and exchange rate modeling.", "Data_Analyst_01 (4).pdf (Sec 5)", "Internal", "2026-12-24", "Critical", "Product Management", "To Be Verified", "Do not aggregate across heterogeneous units until conversion/redemption policy is locked."], ["A-004", "Assumption / Unknown", "How is session_id generated, persisted across tab reloads, and expired on inactivity?", "Directly impacts DAU session counts, session duration, and funnel stitching.", "02_Sessions sheet (Behavior workbook)", "Simulated", "2026-12-24", "High", "Frontend / Mobile Eng", "To Be Verified", "Simulated 02_Sessions.events_in_session mean (10.44) differs from raw events/session (4.51)."], ["A-005", "Assumption / Unknown", "Do external ad/survey networks send server-to-server postbacks with external_reference_id?", "Needed to reconcile third-party revenue and diagnose tracking_failed vs validation_failed.", "Data_Analyst_01 (4).pdf (WP C4)", "Internal", "2026-12-24", "High", "Backend Engineering", "To Be Verified", "External validation latency and chargebacks lie outside VELOOP client telemetry."], ["A-006", "Assumption / Unknown", "What specific user action defines 'Referral Activated' vs 'Referral Converted'?", "Prevents inflating referral success metrics with unverified or dormant signups.", "Data_Analyst_01 (4).pdf (WP E)", "Internal", "2026-12-24", "High", "Product / Growth", "To Be Verified", "Current blueprint proposes separate events for created, registered, activated, and converted."], ["A-007", "Assumption / Unknown", "Are individual Tap & Earn and Mining actions aggregated client-side before event emission?", "Unaggregated micro-taps could overwhelm event ingestion quotas and inflate event counts.", "03_Feature_Events sheet (Behavior workbook)", "Simulated", "2026-12-24", "Medium", "Frontend / Backend Eng", "To Be Verified", "Recommend session/claim-level aggregation summaries rather than emitting raw taps."], ["A-008", "Assumption / Unknown", "What timezone standard is enforced across backend databases and client event emitters?", "Mixed local/UTC timestamps cause daily cohort shifts and negative duration bugs.", "Users_Messy_Audit & Users_1000_Clean", "Simulated", "2026-12-24", "High", "Backend / Data Eng", "To Be Verified", "Blueprint mandates ISO-8601 UTC server-side; client timezone optional only for UX display."], ["A-009", "Assumption / Unknown", "Is there an append-only audit log for account_status changes (Active -> Suspended)?", "Overwriting account_status prevents historical churn and compliance reporting.", "Users_1000_Clean sheet", "Simulated", "2026-12-24", "Medium", "Backend Engineering", "To Be Verified", "Current user table retains only current status snapshot; historical transition table proposed."], ["A-010", "Assumption / Unknown", "Which payout methods (UPI, Bank Transfer, Gift Cards) will be enabled at initial launch?", "Determines payout_method enum values and gateway webhook integrations.", "Data_Analyst_01 (4).pdf (WP D2)", "Internal", "2026-12-24", "Medium", "Product / Operations", "To Be Verified", "Enum list in Data Dictionary (DD-070) must be updated to match launch payout rails."]]}, "backlog": {"headers": ["Backlog ID", "Priority", "Requirement", "Business & Analytical Reason", "Technical Dependency", "Owner", "Stage"], "rows": [["BKL-01", "Critical", "Enforce immutable user_id, event_id, and transaction_id generation", "Prevents duplicate counting (observed in messy audit) and enables cross-domain joins.", "Auth & Ledger Services", "Backend Engineering", "Pre-launch"], ["BKL-02", "Critical", "Implement append-only Wallet_Transactions & Rewards ledger schemas", "Required to reconcile earned balances, reversals, and unit liabilities (VES/XP/Gems/Tokens).", "Wallet Service", "Backend / Data Eng", "Pre-launch"], ["BKL-03", "Critical", "Implement Withdrawals lifecycle schema & gateway webhook timestamps", "Required to measure payout completion rate, pending queue, and median SLA.", "Payout Service", "Backend Engineering", "Pre-launch"], ["BKL-04", "Critical", "Deploy ingestion-layer schema, ISO-8601 UTC date, and enum validation", "Blocks malformed dates ('2026-14-02'), nulls, and trailing-space strings ('success ') at entry.", "Event Collector API", "Data / Backend Eng", "Pre-launch"], ["BKL-05", "High", "Instrument Core Event Tracking Plan (32 standardized object_action events)", "Establishes baseline product telemetry across Account, Tasks, Rewards, Wallet, and Withdrawals.", "Client SDK & Backend", "Frontend / Backend Eng", "Pre-launch"], ["BKL-06", "High", "Implement Referrals funnel tracking (Created -> Registered -> Activated -> Converted)", "Enables true viral attribution without overcounting unactivated signups.", "Referral Service", "Backend Engineering", "Pre-launch"], ["BKL-07", "High", "Strip/tokenize PII (full_name, raw email) before loading Analytical Layer", "Enforces data privacy, least-privilege governance, and compliance.", "ELT Transformation", "Data Engineering", "Pre-launch"], ["BKL-08", "High", "Deploy automated ELT deduplication & referential integrity tests", "Quarantines duplicate event_ids and alerts if orphan user_id rate > 0%.", "Transformation Pipeline", "Data Engineering", "Pre-launch"], ["BKL-09", "High", "Standardize Task failure_reason enum & third-party postback tracking", "Enables root-cause diagnosis of failed/abandoned tasks and partner tracking drops.", "Task & Offerwall Engine", "Backend Engineering", "Pre-launch"], ["BKL-10", "Medium", "Build Dashboard 1 (Executive Overview) & Dashboard 2 (User & Engagement)", "Provides leadership and product teams daily visibility into DAU, signups, and task funnels.", "Analytical Warehouse", "Data Analytics", "Post-launch"], ["BKL-11", "Medium", "Build Dashboard 4-6 (Rewards, Wallet Ledger & Withdrawal SLA Monitoring)", "Gives Finance and Ops real-time visibility into liability, reversals, and payout queues.", "Wallet & Withdrawal Data", "Data Analytics", "Post-launch"], ["BKL-12", "Medium", "Implement Account Status History & Help Center / Support Ticket events", "Tracks historical account suspensions and self-service support deflection.", "CRM & Auth Services", "Backend / Analytics", "Post-launch"]]}, "dashboards": {"headers": ["Visual ID", "Dashboard", "Visual / Widget Name", "Metric", "Calculation", "Source", "Visualization", "Filters", "Dimensions", "Date Range", "Refresh Frequency", "Business Question", "Decision Supported"], "rows": [["VIS-D1-01", "D1 - Executive Overview", "Executive KPI Strip", "DAU, MAU, Stickiness, New Signups, Tasks Completed, Net Rewards, Pending Payouts, Ref. Conv %", "KPI-01, KPI-02, KPI-03, KPI-04, KPI-09, KPI-19, KPI-26, KPI-32 (exact formulas in Tab 05)", "Users, Daily_Activity, Task_Activity, Wallet_Transactions, Withdrawals, Referrals", "Scorecard KPI Tiles (6–8 tiles)", "Date Range, Platform, Country, Acquisition Source", "Period Comparison (DoD/WoW)", "Default: Last 30d (toggleable)", "Daily (Queue: Hourly)", "What is the overall daily health of acquisition, engagement, rewards, and payouts?", "Prioritize leadership focus & detect platform-wide anomalies."], ["VIS-D1-02", "D1 - Executive Overview", "Active Users & Signups Trend", "DAU & New User Registrations", "DAU = COUNT(DISTINCT user_id WHERE active_flag=1); Reg = COUNT(DISTINCT user_id WHERE reg_dt IN day)", "Daily_Activity, Users", "Dual-Axis Line Chart", "Platform, Country, Acquisition Source", "Calendar Day, Platform", "Last 90 days", "Daily", "Is daily active usage keeping pace with new user acquisition?", "Adjust marketing spend vs. retention initiatives."], ["VIS-D1-03", "D1 - Executive Overview", "Ecosystem Conversion Funnel", "Registered -> Onboarded -> Task Started -> Reward Credited -> Withdrawal Completed", "Distinct user_id count at each milestone stage divided by registered cohort count", "Users, Task_Activity, Rewards, Withdrawals", "Horizontal Stage Funnel", "Signup Cohort, Platform, Acquisition Source", "Lifecycle Stage", "Last 30d cohort", "Daily", "Where is the largest user drop-off across the end-to-end rewards loop?", "Target engineering/UX improvements at biggest leakage stage."], ["VIS-D1-04", "D1 - Executive Overview", "Rewards Issued vs. Reversed", "Gross Reward Credits & Reversals by Unit", "SUM(reward_amount WHERE status='Credited') vs SUM(reward_amount WHERE status='Reversed') per unit", "Rewards", "Stacked Column Chart (small multiples by unit)", "Reward Unit (VES/XP/Gems/Tokens), Source Feature", "Week, Reward Unit", "Last 12 weeks", "Daily", "How much net reward liability is being generated vs. clawed back?", "Rebalance earning rates & tighten validation rules."], ["VIS-D1-05", "D1 - Executive Overview", "Operational Health & SLA Strip", "Pending Queue Size, Reconciliation Diff, DQ Critical Alerts", "Pending count/sum (KPI-26); Ledger vs Snapshot diff; COUNT(DLQ/duplicate errors)", "Withdrawals, Wallet_Transactions, Pipeline DQ Logs", "Status RAG Strip / Alert Banner", "Payout Method, Pipeline Layer", "Status Band", "Current Point-in-Time / Last 24h", "Hourly", "Are payouts within SLA and is today's dashboard data trustworthy?", "Trigger Ops staffing or pause reporting on DQ incidents."], ["VIS-D2-01", "D2 - User Analytics", "User Acquisition Trend", "New Registrations & Email Verification Rate", "COUNT(DISTINCT user_id); Verified % = Verified / Registered * 100", "Users", "Bar + Line Combo Chart", "Platform, Device, Country, Acquisition Source", "Day/Week, Acquisition Source", "Last 90 days", "Daily", "Which channels bring verified signups vs. unverified drop-offs?", "Reallocate acquisition focus toward higher-quality channels."], ["VIS-D2-02", "D2 - User Analytics", "Retention Cohort Heatmap", "D1, D7, D30 Active Retention %", "Active cohort users on Day N / Total users registered in Cohort * 100", "Users, Daily_Activity", "Cohort Heatmap Matrix", "Acquisition Source, Platform, Onboarding Status", "Signup Week Cohort x Day Offset", "Last 12 weekly cohorts", "Daily", "Are newer signup cohorts retaining better than earlier ones?", "Evaluate onboarding & product changes over time."], ["VIS-D2-03", "D2 - User Analytics", "Lifecycle & Onboarding Breakdown", "Onboarding Status & Account Status Mix", "COUNT(DISTINCT user_id) grouped by onboarding_status & account_status", "Users", "Stacked Horizontal Bar Chart", "Acquisition Source, Platform, Registration Period", "Onboarding Status, Account Status", "All-time / Filtered Cohort", "Daily", "What share of accounts are Active, Pending Verification, Inactive, or Suspended?", "Size re-engagement & verification reminder campaigns."], ["VIS-D2-04", "D2 - User Analytics", "Device, Platform & Geo Split", "User Share by Device, Platform & Country/State", "COUNT(DISTINCT user_id) / Total Filtered Users * 100", "Users", "Donut Chart + Geographic Bar Table", "Date Range, Account Status, Source", "primary_device, platform, country, state", "Last 30d / All-time", "Daily", "Which devices and regions dominate the user base?", "Prioritize QA testing, localization & regional payout rails."], ["VIS-D3-01", "D3 - Engagement", "Feature Adoption Ranking", "Feature Adoption Rate & Unique Users (15 Modules)", "(COUNT(DISTINCT user_id using feature X) / Active Users) * 100 (exclude passive impressions)", "Feature_Events, Daily_Activity", "Horizontal Bar Chart (sorted desc)", "Date Range, Device, Platform, User Segment", "feature_name", "Last 30 days", "Daily", "Which modules attract genuine active usage vs. low adoption?", "Invest in high-traction modules; redesign or sunset weak ones."], ["VIS-D3-02", "D3 - Engagement", "Task Funnel & Status Mix", "Task Viewed -> Started -> Completed / Abandoned / Failed / Pending", "COUNT(activity_id) grouped by task_status; Completion % = Completed / Started * 100", "Task_Activity", "Stacked Bar Chart", "task_category, device, Date Range", "Week, task_status", "Last 90 days", "Daily", "How reliably are started tasks turning into completed tasks?", "Diagnose task UX friction & partner offer reliability."], ["VIS-D3-03", "D3 - Engagement", "Task Failure Reasons Pareto", "Failure & Abandonment Count by Standardized Reason", "COUNT(activity_id WHERE task_status IN ('Failed','Abandoned')) grouped by failure_reason", "Task_Activity", "Pareto Horizontal Bar Chart", "task_category, provider_source, Date Range", "failure_reason", "Last 30 days", "Daily", "What are the top root causes behind failed or abandoned tasks?", "Fix top partner postback/timeout issues first."], ["VIS-D3-04", "D3 - Engagement", "Repeat Usage & Session Depth", "Repeat Feature Usage Rate (7d) & Avg Session Duration", "Users on >=2 distinct days in 7d / 7d Feature Users; AVG(session_duration_seconds)", "Feature_Events, Sessions", "Line Chart + Summary Table", "feature_name, device, platform", "Week, feature_name", "Last 12 weeks", "Daily", "Are users building repeat habits or trying features only once?", "Optimize daily streak/mission loops for stickiness."], ["VIS-D4-01", "D4 - Rewards", "Reward Credit & Reversal Trend", "Gross Credited, Pending & Reversed Reward Volume", "SUM(reward_amount) grouped by reward_status & reward_unit (never sum across units)", "Rewards", "Multi-Series Line / Area Chart", "reward_unit, source_feature, Date Range", "Day/Week, reward_status", "Last 90 days", "Daily", "Are reward issuance and reversal trends stable per currency unit?", "Detect sudden inflation spikes or partner chargebacks."], ["VIS-D4-02", "D4 - Rewards", "Rewards by Source Feature", "Share of Total Credited Value by Feature", "(SUM(reward_amount WHERE feature=X) / SUM(reward_amount)) * 100 per unit", "Rewards", "Horizontal Stacked Bar Chart", "reward_unit, Date Range, User Cohort", "source_feature", "Last 30 days", "Daily", "Which earning modules drive the largest share of reward cost?", "Rebalance unit payouts across tasks, spins, streaks & referrals."], ["VIS-D4-03", "D4 - Rewards", "Reward Reversal Rate by Source", "Reversal % per Feature / Partner", "(COUNT(reward_reversed) / COUNT(reward_credited)) * 100", "Rewards, Tasks", "Bar Chart with Variance Highlight", "reward_unit, provider_source, Date Range", "source_feature, provider_source", "Last 30 days", "Weekly", "Which features or third-party partners generate excessive clawbacks?", "Suspend unreliable offers or tighten validation rules."], ["VIS-D4-04", "D4 - Rewards", "Pending Verification Aging Table", "Count & Value of Rewards Stuck in Pending", "COUNT(reward_id), SUM(reward_amount) grouped by age bucket (<24h, 24–72h, >72h)", "Rewards", "Aging Bucket Matrix Table", "source_feature, reward_unit, pending_reason", "Aging Bucket, source_feature", "Current Snapshot", "Daily", "Are delayed third-party postbacks creating a pending reward backlog?", "Escalate slow offerwall partners & communicate wait times."], ["VIS-D5-01", "D5 - Wallet", "Wallet Flow Waterfall", "Credits, Exchanges, Redemptions, Reversals & Adjustments", "SUM(signed amount) grouped by transaction_type per currency unit (Completed only)", "Wallet_Transactions", "Waterfall Chart", "unit (VES/Gems/Tokens), Date Range", "transaction_type", "Last 30 days / Monthly", "Daily", "How did net redeemable wallet liability move during the period?", "Support finance reconciliation & treasury planning."], ["VIS-D5-02", "D5 - Wallet", "Transaction Count & Status Trend", "Wallet Transactions by Type & Status", "COUNT(transaction_id) grouped by day, transaction_type, transaction_status", "Wallet_Transactions", "Stacked Column Chart", "unit, transaction_type, status", "Day, transaction_status", "Last 90 days", "Daily", "Are pending or failed ledger transactions spiking?", "Investigate ledger service bottlenecks or gateway failures."], ["VIS-D5-03", "D5 - Wallet", "Active Wallet Holder Distribution", "Active Wallet Holder Rate & Balance Tier Histogram", "Users w/ balance > 0 / MAU * 100; user counts across balance buckets", "Wallet_Transactions, Daily_Activity", "Histogram + KPI Tile", "unit, Country, User Cohort", "Balance Tier Bucket", "Current Snapshot (Monthly trend)", "Daily", "How many active users hold redeemable value near payout thresholds?", "Forecast near-term withdrawal demand & liquidity needs."], ["VIS-D5-04", "D5 - Wallet", "Balance Reconciliation Exceptions", "Ledger Sum vs. Cached Balance Discrepancies", "Users WHERE ABS(SUM(ledger_amount) - cached_wallet_balance) > 0.01", "Wallet_Transactions, Wallet Snapshot", "Exception Audit Table", "unit, transaction_type, Date", "user_id (tokenized), transaction_id", "Last 24h / Open items", "Daily", "Does every wallet balance reconcile cleanly with append-only ledger rows?", "Block payouts on mismatched accounts & trigger engineering fix."], ["VIS-D6-01", "D6 - Withdrawals", "Withdrawal Requests & Outcomes", "Requested, Completed, Pending, Rejected & Reversed Counts", "COUNT(withdrawal_id) grouped by day and withdrawal_status", "Withdrawals", "Stacked Area / Column Chart", "payout_method, Country, Date Range", "Day/Week, withdrawal_status", "Last 90 days", "Daily", "How are payout demand and completion outcomes trending?", "Manage cash-out operations & payout liquidity reserves."], ["VIS-D6-02", "D6 - Withdrawals", "Pending Withdrawal Queue", "Open Queue Count & Total Payout Amount by Aging", "COUNT & SUM(requested_amount) WHERE status IN ('Requested','Under Review','Processing')", "Withdrawals", "KPI Tiles + Aging Bar Chart", "payout_method, Review Stage", "Aging Bucket (<2h, 2–24h, 24–72h, >72h)", "Current Point-in-Time", "Hourly", "How large is the unprocessed withdrawal backlog right now?", "Allocate manual review ops or escalate gateway downtime."], ["VIS-D6-03", "D6 - Withdrawals", "Processing Duration (SLA) Trend", "Median & P90 Withdrawal Processing Time (Hours)", "MEDIAN & P90(TIMESTAMPDIFF(SECOND, requested_at, finalized_at) / 3600)", "Withdrawals", "Multi-Line Trend Chart (Median vs P90)", "payout_method, Country, Completion Status", "Week, payout_method", "Last 12 weeks", "Daily", "Is end-to-end payout turnaround improving or worsening (outlier-safe)?", "Optimize automated vs. manual payout review steps."], ["VIS-D6-04", "D6 - Withdrawals", "Payout Method Mix & Rejections", "Volume Share & Rejection Rate by Payout Method", "Method % = Method Vol / Total Vol; Rej % = Rejected / Finalized * 100", "Withdrawals", "Horizontal Bar + Breakdown Table", "Date Range, Country, rejection_reason_category", "payout_method, rejection_reason_category", "Last 30 days", "Daily", "Which payout rails have the highest failure/rejection rates?", "Disable degraded rails or improve user payout validation UX."], ["VIS-D7-01", "D7 - Referrals", "4-Stage Referral Funnel", "Created -> Registered -> Activated -> Converted", "COUNT(referral_id) at each stage; Activation % = Activated/Registered; Conv % = Converted/Created", "Referrals", "Horizontal Funnel Chart", "Share Channel, Signup Cohort, Date Range", "Referral Stage", "Last 30d / 90d Cohort", "Daily", "What share of referral invites turn into genuinely activated, converted users?", "Refine referral qualification criteria & invite landing flow."], ["VIS-D7-02", "D7 - Referrals", "Referral Trends & Latency", "Weekly Referrals Created/Converted & Median Days to Activate", "Weekly counts; MEDIAN(DATEDIFF(day, registration_dt, referral_activated_at))", "Referrals, Users", "Line + Bar Combo Chart", "Share Channel, Platform, Country", "Week", "Last 12 weeks", "Daily", "Is referral growth accelerating and how quickly do invitees activate?", "Tune activation bonus timing & reminder nudges."], ["VIS-D7-03", "D7 - Referrals", "Referrer Quality & Anomaly Table", "Top Referrer Tokens: Created, Activated %, Converted %, Reversed %", "Aggregated per tokenized referring_user_id; flags self-ref or low-activation clusters", "Referrals, Rewards", "Sortable Performance Table", "Min Referrals Threshold, Date Range", "referring_user_id (tokenized)", "Last 30 days", "Weekly", "Which referrers drive high-quality retained users vs. dormant signups?", "Reward genuine advocacy; review abnormal zero-activation spikes."]]}, "profiling_j1": {"headers": ["Workbook", "Sheet Name", "Records", "Columns", "Date Range", "Unique Primary IDs", "Duplicate Rows", "Missing Values Summary", "Status / Category Distribution", "Numeric Ranges"], "rows": [["VELoop_Rewards_Data_01.xlsx", "Users_1000_Clean", "1000", "27", "2026-04-01 to 2026-09-15", "1,000 user_id", "0", "referral_source_detail: 881; last_login_datetime: 72", "Active: 568, Inactive: 283, Suspended: 77, Pending Verif: 72", "age: 18-38; sessions: 0-81; active_days: 0-32; xp: 5-1156"], ["VELoop_Rewards_Data_01.xlsx", "Users_Messy_Audit", "1008", "28", "2026-04-01 to 2026-09-15 (+1 malformed)", "1,000 user_id (8 dupes)", "8", "referral_source_detail: 885; last_login: 73; 8 cols w/ 1 null each", "Active: 571, Inactive: 288, Suspended: 77, Pending Verif: 72", "age: 18-38; sessions: 0-81; active_days: 0-32; xp: 5-1156"], ["Simulated_User_Behavior_1000.xlsx", "01_Users_1000", "1000", "16", "2026-04-01 to 2026-09-15", "1,000 user_id", "0", "referral_source_detail: 846 (all other cols 0 nulls)", "1,000 unique simulated user profiles", "age: 18-38"], ["Simulated_User_Behavior_1000.xlsx", "02_Sessions", "7913", "12", "2026-04-02 to 2026-09-15", "7,913 session_id", "0", "exit_feature: 466 nulls (all other cols 0 nulls)", "Completed: 7,913 (100%)", "duration_sec: min=20, median=42, mean=51.8, max=470"], ["Simulated_User_Behavior_1000.xlsx", "03_Feature_Events", "35704", "13", "2026-04-02 to 2026-09-15", "35,704 event_id", "0", "0 missing values across all 13 columns", "Started: 18,628; Success: 14,428; Abandoned: 1,764; Failed: 884", "15 features; 35 event names"], ["Simulated_User_Behavior_1000.xlsx", "04_Daily_Activity", "6667", "17", "2026-04-02 to 2026-09-15", "984 unique user_id", "0", "0 missing values across all 17 columns", "6,667 user-day active records across 984 active users", "16 users have 0 active days (registered only)"], ["Simulated_User_Behavior_1000.xlsx", "05_Task_Activity", "9846", "12", "2026-04-02 to 2026-09-15", "9,846 activity_id", "0", "task_completed_at: 4,219; failure_reason: 6,275 (expected)", "Task: Completed 5,627, Abandoned 2,051, Failed 1,520, Pending 648", "Reward: Credited 5,627, Not Credited 3,571, Pending 648"], ["Simulated_User_Behavior_1000.xlsx", "06_Milestones", "4799", "6", "2026-04-02 to 2026-09-15", "1,000 unique user_id", "0", "session_id: 40 nulls (async/offline milestones)", "4,799 milestone records across 1,000 users", "6 milestone attributes"], ["Simulated_User_Behavior_1000.xlsx", "10_Event_Data_Quality_Audit", "35714", "13", "2026-04-02 to 2026-09-15", "35,704 event_id (10 dupes)", "10", "0 nulls; 4 trailing-space statuses; 5 lowercase features", "Started: 18,632; Success: 14,430; Abandoned: 1,764; Failed: 884; 'success ': 4", "10 extra duplicate event rows vs clean sheet"]]}, "profiling_j2": {"headers": ["Parent Table.Key", "Child Table.Foreign_Key", "Child Rows Checked", "Distinct Keys Checked", "Orphan Records Found", "Integrity Status", "Analytical Finding & Notes"], "rows": [["01_Users_1000.user_id", "02_Sessions.user_id", "7913", "984", "0", "Pass", "All 7,913 sessions map cleanly to valid users; 16 registered users have 0 sessions."], ["01_Users_1000.user_id", "03_Feature_Events.user_id", "35704", "984", "0", "Pass", "100% referential integrity across all 35,704 clean feature events."], ["01_Users_1000.user_id", "04_Daily_Activity.user_id", "6667", "984", "0", "Pass", "All 6,667 user-day rows connect cleanly to Users."], ["01_Users_1000.user_id", "05_Task_Activity.user_id", "9846", "984", "0", "Pass", "All 9,846 task attempts connect cleanly to Users."], ["01_Users_1000.user_id", "06_Milestones.user_id", "4799", "1000", "0", "Pass", "All 1,000 users have at least registration milestone recorded."], ["02_Sessions.session_id", "03_Feature_Events.session_id", "35704", "7913", "0", "Pass", "Every clean feature event maps to a valid session_id."], ["02_Sessions.session_id", "05_Task_Activity.session_id", "9846", "5638", "0", "Pass", "Every task attempt maps to a valid session_id."], ["02_Sessions.session_id", "06_Milestones.session_id", "4759", "3912", "0", "Pass", "40 milestone rows have NULL session_id (expected for async/registration milestones); 0 invalid IDs."]]}}};
+
+    function el(tag, attrs, text) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(k => node.setAttribute(k, attrs[k]));
+      }
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function badgeClass(val) {
+      const v = String(val).trim();
+      if (v === 'Critical' || v === 'No') return 'b-crit';
+      if (v === 'High' || v === 'Partial' || v === 'Open') return 'b-high';
+      if (v === 'Medium' || v === 'To Be Verified') return 'b-med';
+      if (v === 'Low' || v === 'Confirmed' || v === 'Yes' || v === 'Pass') return 'b-low';
+      if (v === 'Proposed') return 'b-prop';
+      return '';
+    }
+
+    const st = PORTAL_DATA.stats;
+    const cards = [
+      [st.modules, 'Product Modules', 'Mapped end-to-end'],
+      [st.events, 'Standardized Events', 'object_action naming'],
+      [st.fields, 'Dictionary Fields', 'Across 9 entities'],
+      [st.kpis, 'Reproducible KPIs', st.kpi_yes + ' yes · ' + st.kpi_partial + ' part · ' + st.kpi_no + ' new'],
+      [st.visuals, 'Dashboard Visuals', 'Across 7 dashboards'],
+      [st.clean_behavior_rows.toLocaleString(), 'Clean Sim Rows', '0 orphan FK keys'],
+      [st.dq_issues, 'DQ Issues Found', st.dq_records + ' affected records'],
+      [st.reg_total, 'Register Entries', st.reg_facts + ' facts · ' + st.reg_open + ' open'],
+      [st.backlog, 'Backlog Items', 'Pre & post-launch'],
+    ];
+    const statsEl = document.getElementById('headlineStats');
+    cards.forEach(([v, l, s]) => {
+      const c = el('div', { class: 'kpi-card' });
+      c.appendChild(el('div', { class: 'kpi-val' }, v));
+      c.appendChild(el('div', { class: 'kpi-lbl' }, l));
+      c.appendChild(el('div', { class: 'kpi-sub' }, s));
+      statsEl.appendChild(c);
+    });
+
+    document.getElementById('legYes').textContent = st.kpi_yes;
+    document.getElementById('legPart').textContent = st.kpi_partial;
+    document.getElementById('legNo').textContent = st.kpi_no;
+
+    const kpiChart = document.getElementById('kpiChart');
+    const maxKpi = Math.max(...PORTAL_DATA.kpi_breakdown.map(d => d.total), 1);
+    PORTAL_DATA.kpi_breakdown.forEach(d => {
+      const row = el('div', { class: 'bar-row' });
+      row.appendChild(el('div', null, d.domain));
+      const track = el('div', { class: 'bar-track' });
+      if (d.yes) track.appendChild(el('div', { class: 'bar-seg-yes', style: 'width:' + (d.yes / maxKpi * 100) + '%', title: 'Calculable Now: ' + d.yes }));
+      if (d.partial) track.appendChild(el('div', { class: 'bar-seg-part', style: 'width:' + (d.partial / maxKpi * 100) + '%', title: 'Partial: ' + d.partial }));
+      if (d.no) track.appendChild(el('div', { class: 'bar-seg-no', style: 'width:' + (d.no / maxKpi * 100) + '%', title: 'Needs New Schema: ' + d.no }));
+      row.appendChild(track);
+      row.appendChild(el('div', { style: 'font-weight:700;text-align:right;color:#1E3A4C' }, d.total));
+      kpiChart.appendChild(row);
+    });
+
+    const dqChart = document.getElementById('dqChart');
+    const maxDq = Math.max(...PORTAL_DATA.dq_breakdown.map(d => d.records), 1);
+    const sevClsMap = { Critical: 'bar-seg-crit', High: 'bar-seg-high', Medium: 'bar-seg-med', Low: 'bar-seg-low' };
+    PORTAL_DATA.dq_breakdown.forEach(d => {
+      const row = el('div', { class: 'bar-row' });
+      row.appendChild(el('div', null, d.severity + ' (' + d.issues + ')'));
+      const track = el('div', { class: 'bar-track' });
+      track.appendChild(el('div', { class: sevClsMap[d.severity], style: 'width:' + (d.records / maxDq * 100) + '%', title: d.records + ' records affected' }));
+      row.appendChild(track);
+      row.appendChild(el('div', { style: 'font-weight:700;text-align:right;color:#1E3A4C' }, d.records));
+      dqChart.appendChild(row);
+    });
+
+    const tableConfig = {
+      coverage: { filterCol: 'Priority', badgeCols: ['Status', 'Priority'] },
+      user_spec: { filterCol: 'Entity / Category', badgeCols: ['Required?', 'Status'] },
+      events: { filterCol: 'Feature / Domain', badgeCols: ['Status'] },
+      dictionary: { filterCol: 'Entity', badgeCols: ['Required', 'Status'] },
+      kpis: { filterCol: 'Domain', badgeCols: ['Calculable Now?', 'Status'] },
+      profiling_j1: { filterCol: null, badgeCols: [] },
+      profiling_j2: { filterCol: null, badgeCols: ['Integrity Status'] },
+      dq_audit: { filterCol: 'Severity', badgeCols: ['Severity', 'Status'] },
+      register: { filterCol: 'Entry Type', badgeCols: ['Risk Level', 'Status'] },
+      dashboards: { filterCol: 'Dashboard', badgeCols: [] },
+      backlog: { filterCol: 'Priority', badgeCols: ['Priority'] },
+    };
+
+    function renderInteractiveTable(key) {
+      const mount = document.getElementById('tbl-' + key);
+      const ds = PORTAL_DATA.datasets[key];
+      const cfg = tableConfig[key] || { filterCol: null, badgeCols: [] };
+      if (!mount || !ds) return;
+
+      const fIdx = cfg.filterCol ? ds.headers.indexOf(cfg.filterCol) : -1;
+      const badgeIndices = new Set(cfg.badgeCols.map(n => ds.headers.indexOf(n)).filter(i => i >= 0));
+
+      const toolbar = el('div', { class: 'toolbar' });
+      const search = el('input', { type: 'search', placeholder: 'Search rows...', 'aria-label': 'Search table' });
+      toolbar.appendChild(search);
+
+      let selectEl = null;
+      if (fIdx >= 0) {
+        selectEl = el('select', { 'aria-label': 'Filter by ' + cfg.filterCol });
+        selectEl.appendChild(el('option', { value: '' }, 'All ' + cfg.filterCol + 's'));
+        const uniq = Array.from(new Set(ds.rows.map(r => r[fIdx]).filter(Boolean))).sort();
+        uniq.forEach(u => selectEl.appendChild(el('option', { value: u }, u)));
+        toolbar.appendChild(selectEl);
+      }
+
+      const countSpan = el('span', { class: 'count' });
+      toolbar.appendChild(countSpan);
+      mount.appendChild(toolbar);
+
+      const wrap = el('div', { class: 'tbl-wrap' });
+      const table = el('table', { class: 'data' });
+      const thead = el('thead');
+      const htr = el('tr');
+      ds.headers.forEach(h => htr.appendChild(el('th', null, h)));
+      thead.appendChild(htr);
+      table.appendChild(thead);
+      const tbody = el('tbody');
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      mount.appendChild(wrap);
+
+      function update() {
+        const q = search.value.trim().toLowerCase();
+        const fv = selectEl ? selectEl.value : '';
+        tbody.textContent = '';
+        let shown = 0;
+        ds.rows.forEach(row => {
+          if (fv && row[fIdx] !== fv) return;
+          if (q && !row.some(cell => cell.toLowerCase().includes(q))) return;
+          const tr = el('tr');
+          row.forEach((val, ci) => {
+            const td = el('td');
+            const cls = badgeIndices.has(ci) ? badgeClass(val) : '';
+            if (cls) {
+              td.appendChild(el('span', { class: 'badge ' + cls }, val));
+            } else {
+              td.textContent = val;
+            }
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+          shown++;
+        });
+        countSpan.textContent = 'Showing ' + shown + ' of ' + ds.rows.length + ' rows';
+      }
+
+      search.addEventListener('input', update);
+      if (selectEl) selectEl.addEventListener('change', update);
+      update();
+    }
+
+    Object.keys(tableConfig).forEach(renderInteractiveTable);
+
+    const buttons = document.querySelectorAll('#tabNav button');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const panel = document.getElementById('panel-' + btn.dataset.tab);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightboxImg');
+    document.querySelectorAll('img.zoomable').forEach(img => {
+      img.addEventListener('click', () => {
+        lbImg.src = img.src;
+        lbImg.alt = img.alt;
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+  </script>
+</body>
+</html>
